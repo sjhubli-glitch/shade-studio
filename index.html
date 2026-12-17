@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Laminate combination studio</title>
-<meta name="claude:search" content="A laminate and flute shade picker built from 19 Advance catalogues. Customers choose catalogues, pick a look for each of three slots and get three design boards that show how much of each shade to use. They can upload a photo of a laminate to find the closest codes, upload a photo of any room or furniture and mark surfaces to see them in the chosen shades, or enter a wardrobe size and see a front drawing. Works like a sample board, mood board and wardrobe planner.">
+<meta name="claude:search" content="A laminate and flute shade picker built from 19 Advance catalogues. Customers choose catalogues, pick a look for each of three slots and get three design boards that show how much of each shade to use. They can upload a photo of a laminate to find the closest codes, upload a photo of any room or furniture and mark surfaces to see them in the chosen shades, or pick a furniture piece such as a wardrobe, TV unit, kitchen or cot, choose a style and size, and see a front drawing. Works like a sample board, mood board and wardrobe planner.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,11 +34,11 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="wrap">
 <h1>Laminate combination studio</h1>
-<p>Every shade from 19 Advance catalogues. Make design boards, try shades on a photo of your own room, plan a wardrobe by size, or find a shade from a photo.</p>
+<p>Every shade from 19 Advance catalogues. Make design boards, try shades on a photo of your own room, plan furniture by size, or find a shade from a photo.</p>
 <nav role="tablist">
 <button role="tab" data-v="combine" aria-selected="true">Combinations</button>
 <button role="tab" data-v="photo" aria-selected="false">My photo</button>
-<button role="tab" data-v="interior" aria-selected="false">Wardrobe designer</button>
+<button role="tab" data-v="interior" aria-selected="false">Furniture designer</button>
 <button role="tab" data-v="find" aria-selected="false">Find my shade</button>
 <button role="tab" data-v="browse" aria-selected="false">All shades</button>
 </nav>
@@ -144,35 +144,38 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 
 <style>
 .wd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px}
-@media(max-width:800px){.wd{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:800px){.wd{grid-template-columns:minmax(0,1fr)}.wd>div:last-child{order:-1}}
 .wd label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-top:10px}
+.wd .lbl{font-size:13px;color:var(--mute);font-weight:700;margin:14px 0 6px}
 .nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .num{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 12px;font-size:16px}
-.tog{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:700;min-height:44px}
-.tog input{width:22px;height:22px;accent-color:var(--acc)}
 #wcv{width:100%;display:block;border-radius:14px;background:var(--panel);cursor:pointer;touch-action:manipulation}
 .wleg{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .wleg li{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
 .wleg .tile{width:44px;height:44px;border-radius:8px;flex:none}
-.wleg b{font-size:16px}.wleg i{font-style:normal;margin-left:auto;font-weight:800;color:var(--acc);font-size:18px}
+.wleg b{font-size:16px}.wleg i{font-style:normal;margin-left:auto;font-weight:800;color:var(--acc);font-size:18px;text-align:right;white-space:nowrap}
+.wleg i small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 </style>
 <section class="view" id="v-interior" hidden>
 <div class="wd">
 <div>
 <label for="comboPick">Combination</label>
 <select id="comboPick"></select>
-<label>What to make</label>
-<div class="bar" id="wtype"><button class="chip" data-t="w" aria-pressed="true">Wardrobe</button><button class="chip" data-t="wl" aria-pressed="false">Wardrobe + loft</button></div>
-<div class="nums">
-<div><label for="ww">Total width (ft)</label><input class="num" id="ww" type="number" inputmode="decimal" min="2" max="30" step="0.5" value="7"></div>
-<div><label for="wh">Total height (ft)</label><input class="num" id="wh" type="number" inputmode="decimal" min="3" max="14" step="0.5" value="7"></div>
+<p class="lbl">Furniture</p>
+<div class="bar" id="ftype"></div>
+<p class="lbl">Design style</p>
+<div class="bar" id="fstyle"></div>
+<div class="nums" id="fnums">
+<div id="fwB"><label for="ww" id="fwL">Width (ft)</label><input class="num" id="ww" type="number" inputmode="decimal" min="2" max="40" step="0.5" value="7"></div>
+<div id="fhB"><label for="wh" id="fhL">Height (ft)</label><input class="num" id="wh" type="number" inputmode="decimal" min="1" max="14" step="0.5" value="7"></div>
 <div id="lhBox" hidden><label for="wlh">Loft height (ft)</label><input class="num" id="wlh" type="number" inputmode="decimal" min="1" max="5" step="0.5" value="2.5"></div>
-<div><label for="wn">Shutters</label><select id="wn"></select></div>
+<div id="fnB"><label for="wn">Shutters</label><select id="wn"></select></div>
 </div>
-<p class="hint">The shades are placed to match the combination's %. Tap any shutter or loft in the drawing to change its shade.</p>
+<p class="hint" id="fnote"></p>
+<p class="hint">Each shade covers the area its % asks for. Tap any part of the drawing to change its shade.</p>
 <div class="bar" style="margin-top:10px"><button class="ghost" id="wauto">Reset to %</button><button class="go" id="wsave">Save image</button></div>
 </div>
-<div><canvas id="wcv" width="900" height="760" aria-label="Wardrobe front drawing"></canvas><ul class="wleg" id="wleg"></ul></div>
+<div><canvas id="wcv" width="1000" height="760" aria-label="Furniture front drawing"></canvas><ul class="wleg" id="wleg"></ul></div>
 </div>
 </section>
 
@@ -325,7 +328,7 @@ function renderBoards(){
     <div class="collage" style="${sh.length===1?'grid-template-columns:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span><span class="swap" data-swap="1">Swap</span></button>`).join('')}</div>
     <p class="why">${sh.map(s=>`${short(s.it.cat)} ${s.pc}% for ${ROLE[s.it.cat]}`).join(' · ')}</p>
     <ul class="legend">${sh.map(s=>`<li><b>${esc(s.it.code)}</b><span style="grid-column:auto;align-self:center;font-size:14px">${esc(s.it.name)}</span><label style="display:flex;align-items:center;gap:2px;font-weight:800;color:var(--acc)"><input class="pcin" type="number" inputmode="numeric" min="0" max="100" value="${s.pc}" data-b="${bi}" data-k="${sh.indexOf(s)}" aria-label="Percent for ${esc(s.it.code)}" style="width:64px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 6px;font:inherit;font-size:16px;color:inherit">%</label><span>${esc(sub(s.it))}</span></li>`).join('')}</ul>
-    <div class="acts"><button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button><button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make a wardrobe</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`}).join('');
+    <div class="acts"><button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button><button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make furniture</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`}).join('');
 }
 function shareText(b,bi){return `Laminate combination ${bi+1}:\n`+shares(b,bi).map(s=>`• ${s.pc}% ${s.it.code}${s.it.name?' '+s.it.name:''} (${CATDESC[s.it.cat]}, ${s.it.line})`).join('\n')}
 $('#boards').onchange=e=>{const t=e.target;if(!t.classList.contains('pcin'))return;const bi=+t.dataset.b,k=+t.dataset.k;
@@ -504,61 +507,147 @@ $('#psave').onclick=async()=>{if(!pimg)return;const its=pItems(),c=$('#pcv'),W=c
   for(const it of (used.length?used:its)){await drawTile(g,it,x,c.height+20,70,70);g.fillStyle='#1d1713';g.font='700 20px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x,c.height+115);g.fillStyle='#6d6259';g.font='500 15px "Plus Jakarta Sans",sans-serif';g.fillText(short(it.cat),x,c.height+138);x+=Math.max(150,W/3)}
   cv.toBlob(bl=>showImage(bl,'My interior','my-interior.jpg'),'image/jpeg',0.9)};
 
-/* wardrobe designer */
-let curCombo=0,wt='w',assign=null,panels=[],WS=1,WOX=0,WOY=0;
+/* furniture designer */
+let curCombo=0,ftype=store.get('ftype','wardrobe'),fstyle=store.get('fstyle','modern'),fitems=[],fassign={},fsize={W:7,H:7},WS=1,WOX=0,WOY=0,fArea={};
+const FTYPES=[['wardrobe','Wardrobe'],['wloft','Wardrobe + loft'],['tv','TV unit'],['kbase','Kitchen base'],['kwall','Kitchen wall unit'],['cot','Cot'],['bedset','Bedroom set'],['kitset','Kitchen set']];
+const FSTYLES=[['modern','Modern'],['traditional','Traditional'],['diagonal','Diagonal'],['band','Two-tone band'],['alternate','Alternate'],['frame','Contrast frame']];
+const FDEF={wardrobe:[7,7],wloft:[7,10],tv:[7,7],kbase:[10,2.8],kwall:[10,2.5],cot:[6,4],bedset:[0,0],kitset:[10,0]};
+const GNAME={O:'Shutters',C:'Centre shutters',S:'Shutters',F:'Frame & skirting',L:'Loft',D:'Drawers',dA:'Diagonal halves',dB:'Other diagonal halves',bT:'Top band',bB:'Lower part',A0:'Alternate shutters',A1:'Other shutters',BB:'Bed box',ST:'Side tables',P:'Wall panel'};
+const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
+const fv=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
 function comboShares(){const b=boards[curCombo]||[];return shares(b,curCombo)}
 function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">Combination ${i+1}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
 $('#comboPick').onchange=e=>{curCombo=+e.target.value;wauto()};
-$('#wtype').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;wt=b.dataset.t;[...$('#wtype').children].forEach(c=>c.setAttribute('aria-pressed',c===b));$('#lhBox').hidden=wt!=='wl';if(wt==='wl'&&+$('#wh').value<8)$('#wh').value=10;wauto()};
-const fv=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
-function shutterOpts(){const W=fv('#ww',7),best=Math.max(1,Math.round(W/1.5)),cur=+$('#wn').value||0;const opts=[];for(let n=1;n<=Math.max(2,Math.ceil(W/0.75));n++)if(W/n>=0.75&&W/n<=3.5)opts.push(n);if(!opts.length)opts.push(best);
-  const keep=opts.includes(cur)&&shutterOpts.lastW===W?cur:(opts.includes(best)?best:opts[0]);shutterOpts.lastW=W;
-  $('#wn').innerHTML=opts.map(n=>`<option value="${n}" ${n===keep?'selected':''}>${n} shutters (${(W/n*12).toFixed(0)} in each)</option>`).join('')}
+function renderFChips(){
+  $('#ftype').innerHTML=FTYPES.map(([k,n])=>`<button class="chip" data-t="${k}" aria-pressed="${k===ftype}">${n}</button>`).join('');
+  $('#fstyle').innerHTML=FSTYLES.map(([k,n])=>`<button class="chip" data-s="${k}" aria-pressed="${k===fstyle}">${n}</button>`).join('');
+  const t=ftype;$('#lhBox').hidden=t!=='wloft';$('#fnB').hidden=!['wardrobe','wloft','kbase','kwall','kitset'].includes(t);
+  $('#fwB').hidden=t==='bedset';$('#fhB').hidden=t==='bedset'||t==='kitset';
+  $('#fwL').textContent=t==='cot'?'Bed width (ft)':t.startsWith('k')?'Kitchen length (ft)':'Width (ft)';
+  $('#fhL').textContent=t==='cot'?'Headboard height (ft)':'Height (ft)';
+  $('#fnote').textContent=t==='bedset'?'Standard sizes: wardrobe 7 × 7 ft, cot 6 ft with side tables, TV unit 6 × 7 ft.':t==='kitset'?'Wall unit 2.5 ft and base unit 2.8 ft high, with the wall tiles between them.':t==='cot'?'Side tables of 1.5 ft are added on both sides.':'';
+}
+$('#ftype').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;ftype=b.dataset.t;store.set('ftype',ftype);const d=FDEF[ftype];if(d[0])$('#ww').value=d[0];if(d[1])$('#wh').value=d[1];$('#wn').value='';renderFChips();wauto()};
+$('#fstyle').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fstyle=b.dataset.s;store.set('fstyle',fstyle);renderFChips();wauto()};
+function shutterOpts(){const W=fv('#ww',7),mod=ftype.startsWith('k')?2:1.5,best=Math.max(1,Math.round(W/mod)),cur=+$('#wn').value||0,opts=[];
+  for(let n=1;n<=Math.ceil(W/0.75);n++)if(W/n>=0.75&&W/n<=3.5)opts.push(n);if(!opts.length)opts.push(best);
+  const keep=opts.includes(cur)&&shutterOpts.lastW===W&&shutterOpts.lastT===ftype?cur:(opts.includes(best)?best:opts[0]);shutterOpts.lastW=W;shutterOpts.lastT=ftype;
+  $('#wn').innerHTML=opts.map(n=>`<option value="${n}" ${n===keep?'selected':''}>${n} ${ftype.startsWith('k')?'units':'shutters'} (${(W/n*12).toFixed(0)} in each)</option>`).join('')}
 ['#ww','#wh','#wlh'].forEach(id=>$(id).oninput=()=>{shutterOpts();wauto()});$('#wn').onchange=()=>wauto();
-function layout(){const W=fv('#ww',7),H=fv('#wh',7),n=+$('#wn').value||Math.max(1,Math.round(W/1.5)),pl=0.33;
-  let LH=wt==='wl'?Math.min(fv('#wlh',2.5),H-2):0;const ps=[];const sw=W/n;
-  if(LH>0)for(let i=0;i<n;i++)ps.push({g:'loft',x:i*sw,y:0,w:sw,h:LH,i});
-  const bh=H-LH-pl;for(let i=0;i<n;i++)ps.push({g:'sh',x:i*sw,y:LH,w:sw,h:bh,i,n});
-  ps.push({g:'pl',x:0,y:H-pl,w:W,h:pl});return {W,H,n,LH,ps}}
-function spread(c,n,taken){const out=[];for(let j=0;j<c;j++){let t=Math.round((j+0.5)*n/c-0.5),d=0;while(d<n){const a=t+d,b=t-d;if(a<n&&!taken.has(a)){t=a;break}if(b>=0&&!taken.has(b)){t=b;break}d++}taken.add(t);out.push(t)}return out}
-function wauto(){if(!D)return;shutterOpts();const L=layout();panels=L.ps;const sh=comboShares();const m=sh.length;assign=panels.map(()=>0);if(m<2){wdraw();return}
-  const area=p=>p.w*p.h,A=panels.reduce((s,p)=>s+area(p),0),tgt=sh.map(s=>s.pc/100*A);
-  const lofts=panels.map((p,i)=>p.g==='loft'?i:-1).filter(i=>i>=0),shs=panels.map((p,i)=>p.g==='sh'?i:-1).filter(i=>i>=0);
-  const base=tgt.indexOf(Math.max(...tgt));let others=sh.map((_,k)=>k).filter(k=>k!==base);
-  panels.forEach((p,i)=>assign[i]=base);
-  if(lofts.length){const la=lofts.reduce((s,i)=>s+area(panels[i]),0);let bk=others[0],bd=1e9;for(const k of others){const d=Math.abs(tgt[k]-la);if(d<bd){bd=d;bk=k}}
-    if(la<=tgt[bk]*1.6){lofts.forEach(i=>assign[i]=bk);tgt[bk]-=la}}
-  const sa=area(panels[shs[0]]),taken=new Set();let free=shs.length-1;
-  for(const k of others.sort((a,b)=>tgt[b]-tgt[a])){let c=Math.max(0,Math.min(free,Math.round(tgt[k]/sa)));free-=c;spread(c,shs.length,taken).forEach(t=>assign[shs[t]]=k)}
+
+/* geometry helpers, all in feet */
+const R=(x,y,w,h)=>[[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+const lam=(poly,grp,deco={})=>({k:'lam',poly,grp,deco});
+const solid=(poly,color,deco={})=>({k:'solid',poly,color,deco});
+function door(out,x,y,w,h,i,n,hd){
+  const st=fstyle;
+  if(st==='diagonal'){const f=i%2,a=f?[[x,y],[x+w,y],[x,y+h]]:[[x,y],[x+w,y],[x+w,y+h]],b=f?[[x+w,y],[x+w,y+h],[x,y+h]]:[[x,y],[x+w,y+h],[x,y+h]];out.push(lam(a,'dA'),lam(b,'dB'))}
+  else if(st==='band'){const t=h*0.35;out.push(lam(R(x,y,w,t),'bT'),lam(R(x,y+t,w,h-t),'bB'))}
+  else{const mid=n>2&&(i===Math.floor((n-1)/2)||i===Math.ceil((n-1)/2));const g=st==='alternate'?(i%2?'A1':'A0'):st==='frame'?'S':mid?'C':'O';out.push(lam(R(x,y,w,h),g,{raised:st==='traditional'}))}
+  if(hd)out.push({k:'h',x,y,w,h,i,n,t:hd});
+}
+function frame(out,ox,oy,W,H,b){out.push(lam(R(ox,oy,b,H),'F'),lam(R(ox+W-b,oy,b,H),'F'),lam(R(ox+b,oy,W-2*b,b),'F'))}
+function genWardrobe(out,ox,oy,W,H,LH,n){
+  const b=fstyle==='frame'?0.25:0.12,pl=0.33,cor=fstyle==='traditional'?0.25:0;
+  if(cor)out.push(lam(R(ox-0.12,oy,W+0.24,cor),'F'));
+  const top=oy+cor;frame(out,ox,top,W,H-cor,b);out.push(lam(R(ox+b,oy+H-pl,W-2*b,pl),'F'));
+  const x0=ox+b,x1=ox+W-b,y0=top+b,y1=oy+H-pl,sw=(x1-x0)/n;let by=y0;
+  if(LH>0){for(let i=0;i<n;i++){out.push(lam(R(x0+i*sw,y0,sw,LH),'L',{raised:fstyle==='traditional'}));out.push({k:'h',x:x0+i*sw,y:y0,w:sw,h:LH,i,n,t:'loft'})}
+    out.push(lam(R(x0,y0+LH,x1-x0,b),'F'));by=y0+LH+b}
+  for(let i=0;i<n;i++)door(out,x0+i*sw,by,sw,y1-by,i,n,'tall');
+}
+function genTV(out,ox,oy,W,H){
+  const k=Math.max(3,Math.round(W/1.5)),sw=W/k;
+  for(let i=0;i<k;i++)door(out,ox+i*sw,oy,sw,H-0.5,i,k,null);
+  out.push(lam(R(ox,oy+H-0.5,W,0.5),'F'));
+  const tw=Math.min(W*0.55,5),th=tw*0.5625;out.push(solid(R(ox+(W-tw)/2,oy+H*0.2,tw,th),'#16181b',{tv:1}));
+  const cx=ox+0.3,cw=W-0.6,cy=oy+H-1.9,ch=1.3,m=Math.max(2,Math.round(cw/2));
+  out.push(solid(R(cx+0.1,cy+ch,cw-0.2,0.08),'rgba(0,0,0,.25)'));
+  for(let i=0;i<m;i++){out.push(lam(R(cx+i*cw/m,cy,cw/m,ch),'D',{raised:fstyle==='traditional'}));out.push({k:'h',x:cx+i*cw/m,y:cy,w:cw/m,h:ch,i,n:m,t:'drawer'})}
+}
+function genKBase(out,ox,oy,W,H,n){
+  out.push(solid(R(ox-0.05,oy,W+0.1,0.13),'#8d8f93',{counter:1}));
+  const y0=oy+0.13,y1=oy+H-0.35,mw=W/n;out.push(lam(R(ox,y1,W,0.35),'F'));
+  for(let i=0;i<n;i++){const x=ox+i*mw;
+    if(i%3===0){const dh=(y1-y0)/3;for(let j=0;j<3;j++){out.push(lam(R(x,y0+j*dh,mw,dh),'D',{raised:fstyle==='traditional'}));out.push({k:'h',x,y:y0+j*dh,w:mw,h:dh,i:0,n:1,t:'drawer'})}}
+    else door(out,x,y0,mw,y1-y0,i,n,'base')}
+}
+function genKWall(out,ox,oy,W,H,n){
+  let y0=oy;if(fstyle==='traditional'){out.push(lam(R(ox-0.1,oy,W+0.2,0.22),'F'));y0+=0.22}
+  const mw=W/n,y1=oy+H-0.1;out.push(lam(R(ox,y1,W,0.1),'F'));
+  for(let i=0;i<n;i++)door(out,ox+i*mw,y0,mw,y1-y0,i,n,'wall');
+}
+function genCot(out,ox,oy,W,H){
+  const st=1.5,x0=ox+st,base=1.3,hbH=H;
+  const k=3,sw=W/k;for(let i=0;i<k;i++)door(out,x0+i*sw,oy,sw,hbH-base,i,k,null);
+  out.push(lam(R(x0,oy+hbH-base,W,base),'BB',{raised:fstyle==='traditional'}));
+  out.push(solid(R(x0+0.12,oy+hbH-base-0.7,W-0.24,0.7),'#f4f1ec',{mat:1}));
+  out.push(solid(R(x0+0.5,oy+hbH-base-1.15,W/2-0.8,0.5),'#ffffff',{pil:1}),solid(R(x0+W/2+0.3,oy+hbH-base-1.15,W/2-0.8,0.5),'#ffffff',{pil:1}));
+  for(const sx of [ox,x0+W]){const sy=oy+hbH-1.8;out.push(lam(R(sx,sy,st,1.8),'ST',{raised:fstyle==='traditional'}));out.push({k:'h',x:sx,y:sy,w:st,h:0.9,i:0,n:1,t:'drawer'},{k:'h',x:sx,y:sy+0.9,w:st,h:0.9,i:0,n:1,t:'drawer'});out.push(solid(R(sx,sy+0.9,st,0.02),'rgba(0,0,0,.45)'))}
+}
+function build(){
+  const out=[];let W=fv('#ww',7),H=fv('#wh',7),n=+$('#wn').value||Math.max(1,Math.round(W/1.5));
+  if(ftype==='wardrobe'){genWardrobe(out,0,0,W,H,0,n)}
+  else if(ftype==='wloft'){const LH=Math.min(fv('#wlh',2.5),H-3);genWardrobe(out,0,0,W,H,LH,n)}
+  else if(ftype==='tv')genTV(out,0,0,W,H);
+  else if(ftype==='kbase')genKBase(out,0,0,W,H,n);
+  else if(ftype==='kwall')genKWall(out,0,0,W,H,n);
+  else if(ftype==='cot'){genCot(out,0,0,W,H);W=W+3}
+  else if(ftype==='bedset'){genWardrobe(out,0,0,7,7,0,4);genCot(out,8.5,3,6,4);genTV(out,19,0,6,7);W=25;H=7}
+  else if(ftype==='kitset'){genKWall(out,0,0,W,2.5,n);out.push(solid(R(0,2.5,W,2),'#e6e1d8',{tiles:1}));genKBase(out,0,4.5,W,2.8,n);H=7.3}
+  fsize={W,H};return out;
+}
+const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [xi,yi]=p[i],[xj,yj]=p[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+function topAt(x,y){for(let i=fitems.length-1;i>=0;i--){const it=fitems[i];if((it.k==='lam'||it.k==='solid')&&inPoly(x,y,it.poly))return it}return null}
+function areas(){const A={},st=Math.max(0.05,Math.max(fsize.W,fsize.H)/220);
+  for(let y=st/2;y<fsize.H;y+=st)for(let x=st/2;x<fsize.W;x+=st){const it=topAt(x,y);if(it&&it.k==='lam')A[it.grp]=(A[it.grp]||0)+st*st}return A}
+function wauto(){if(!D)return;shutterOpts();renderFChips();fitems=build();fArea=areas();const sh=comboShares(),m=sh.length;fassign={};
+  const gs=Object.keys(fArea).sort((a,b)=>fArea[b]-fArea[a]);if(!m){wdraw();return}
+  const tot=gs.reduce((s,g)=>s+fArea[g],0),need=sh.map(s=>s.pc/100*tot);
+  for(const g of gs){let best=0,bv=-1e9;for(let k=0;k<m;k++){const v=need[k]-fArea[g]/2;if(need[k]>bv+1e-9){bv=need[k];best=k}}fassign[g]=best;need[best]-=fArea[g]}
   wdraw()}
 $('#wauto').onclick=wauto;
 const patCache={};
-async function pattern(g,it,px){const key=it.k+'_'+Math.round(px)+'_'+g.canvas.width;if(patCache[key])return patCache[key];const c=document.createElement('canvas');c.width=c.height=Math.max(8,Math.round(px));await drawTile(c.getContext('2d'),it,0,0,c.width,c.height);return patCache[key]=g.createPattern(c,'repeat')}
+async function pattern(g,it,px){const key=it.k+'_'+Math.round(px)+'_'+g.canvas.width;if(patCache[key])return patCache[key];
+  const S=Math.max(8,Math.round(px/2)),im=await atlas(it.a),T=im.width/N,c0=it.p%N,r0=Math.floor(it.p/N),ins=T*0.08;
+  const c=document.createElement('canvas');c.width=c.height=S*2;const q=c.getContext('2d');
+  for(const [mx,my] of [[1,1],[-1,1],[1,-1],[-1,-1]]){q.save();q.translate(mx<0?2*S:0,my<0?2*S:0);q.scale(mx,my);q.drawImage(im,c0*T+ins,r0*T+ins,T-2*ins,T-2*ins,mx<0?0:0,0,S,S);q.restore()}
+  return patCache[key]=g.createPattern(c,'repeat')}
 async function wdraw(cv=$('#wcv'),legendBelow=false){
-  if(!D||!panels.length)return;const sh=comboShares();if(!sh.length)return;const L=layout();const g=cv.getContext('2d');const CW=cv.width,CH=cv.height-(legendBelow?220:0);
+  if(!D)return;const sh=comboShares();if(!sh.length||!fitems.length)return;const dh=Math.round(Math.min(cv.width*0.95,Math.max(cv.width*0.42,cv.width*(fsize.H+2.2)/(fsize.W+2.2))));cv.height=dh+(legendBelow?260:0);const g=cv.getContext('2d'),CW=cv.width,CH=dh;
   g.fillStyle='#ece7df';g.fillRect(0,0,cv.width,cv.height);
-  const pad=70,s=Math.min((CW-pad*2)/L.W,(CH-pad*2)/L.H);const ox=(CW-L.W*s)/2,oy=(CH-L.H*s)/2+10;if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
-  g.fillStyle='#d9d2c7';g.fillRect(0,oy+L.H*s,cv.width,CH-(oy+L.H*s));
-  g.fillStyle='rgba(0,0,0,.18)';g.fillRect(ox+6,oy+6,L.W*s,L.H*s);
-  for(let i=0;i<panels.length;i++){const p=panels[i],it=(sh[assign[i]]||sh[0]).it;g.save();g.translate(ox+p.x*s,oy+p.y*s);g.fillStyle=await pattern(g,it,3.5*s);g.fillRect(0,0,p.w*s,p.h*s);g.restore();
-    g.strokeStyle='rgba(20,14,10,.55)';g.lineWidth=2;g.strokeRect(ox+p.x*s+1,oy+p.y*s+1,p.w*s-2,p.h*s-2);
-    if(p.g!=='pl'){const hx=p.g==='sh'?(p.i%2===0&&p.i<p.n-1?p.w*s-14:8):p.w*s/2-12,hy=p.g==='sh'?p.h*s*0.42:p.h*s-16;g.fillStyle='rgba(30,30,30,.75)';p.g==='sh'?g.fillRect(ox+p.x*s+hx,oy+p.y*s+hy,5,Math.min(70,p.h*s*0.16)):g.fillRect(ox+p.x*s+hx,oy+p.y*s+hy,24,5)}}
+  const pad=80,s=Math.min((CW-pad*2)/fsize.W,(CH-pad*2)/fsize.H),ox=(CW-fsize.W*s)/2,oy=(CH-fsize.H*s)/2+12;if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
+  g.fillStyle='#d9d2c7';g.fillRect(0,oy+fsize.H*s,cv.width,CH-(oy+fsize.H*s));
+  const P=p=>[ox+p[0]*s,oy+p[1]*s],path=poly=>{g.beginPath();poly.forEach((q,i)=>{const [x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
+  for(const it of fitems){
+    if(it.k==='lam'){const shd=(sh[fassign[it.grp]]||sh[0]).it;g.save();path(it.poly);g.clip();g.fillStyle=await pattern(g,shd,3.5*s);g.fillRect(0,0,cv.width,CH);g.restore();
+      path(it.poly);g.strokeStyle='rgba(20,14,10,.55)';g.lineWidth=1.6;g.stroke();
+      if(it.deco.raised){const xs=it.poly.map(q=>q[0]),ys=it.poly.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0,h=Math.max(...ys)-y0,ins=Math.min(w,h)*0.16;
+        if(w>0.4&&h>0.4){const [a,b]=P([x0+ins,y0+ins]),[c,d]=P([x0+w-ins,y0+h-ins]);g.lineWidth=2.5;g.strokeStyle='rgba(255,255,255,.45)';g.beginPath();g.moveTo(a,d);g.lineTo(a,b);g.lineTo(c,b);g.stroke();g.strokeStyle='rgba(0,0,0,.45)';g.beginPath();g.moveTo(c,b);g.lineTo(c,d);g.lineTo(a,d);g.stroke()}}}
+    else if(it.k==='solid'){path(it.poly);g.fillStyle=it.color;g.fill();
+      if(it.deco.tv){g.strokeStyle='#000';g.lineWidth=3;g.stroke()}
+      if(it.deco.tiles){const [a,b]=P(it.poly[0]),[c,d]=P(it.poly[2]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;for(let x=a;x<c;x+=s*0.5){g.beginPath();g.moveTo(x,b);g.lineTo(x,d);g.stroke()}for(let y=b;y<d;y+=s*0.5){g.beginPath();g.moveTo(a,y);g.lineTo(c,y);g.stroke()}}
+      if(it.deco.mat||it.deco.pil){g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1.5;g.stroke()}}
+    else if(it.k==='h'){const [x,y]=P([it.x,it.y]),w=it.w*s,h=it.h*s;g.fillStyle='rgba(28,28,28,.8)';
+      const trad=fstyle==='traditional',modern=fstyle==='modern',right=it.n>1&&it.i%2===0&&it.i<it.n-1;
+      if(it.t==='drawer'){if(trad){g.beginPath();g.arc(x+w/2,y+h*0.3,Math.max(3,s*0.05),0,7);g.fill()}else if(modern)g.fillRect(x+w*0.1,y+2,w*0.8,3);else g.fillRect(x+w*0.35,y+h*0.25,w*0.3,4)}
+      else if(it.t==='loft'){if(trad){g.beginPath();g.arc(x+w/2,y+h-12,Math.max(3,s*0.05),0,7);g.fill()}else g.fillRect(x+w*0.35,y+h-10,w*0.3,4)}
+      else{const hx=right?x+w-12:x+8;
+        if(trad){g.beginPath();g.arc(right?x+w-14:x+14,it.t==='wall'?y+h*0.8:it.t==='base'?y+h*0.18:y+h*0.48,Math.max(3,s*0.05),0,7);g.fill()}
+        else if(modern){if(it.t==='base')g.fillRect(x+3,y+2,w-6,3);else if(it.t==='wall')g.fillRect(x+3,y+h-5,w-6,3);else g.fillRect(right?x+w-6:x+3,y+h*0.25,3,h*0.5)}
+        else{const hy=it.t==='wall'?y+h*0.72:it.t==='base'?y+h*0.08:y+h*0.4;g.fillRect(hx,hy,5,Math.min(80,h*0.2))}}}}
   g.fillStyle='#3b2a1f';g.strokeStyle='#3b2a1f';g.lineWidth=1.5;g.font='700 20px "Plus Jakarta Sans",sans-serif';g.textAlign='center';
-  g.beginPath();g.moveTo(ox,oy-28);g.lineTo(ox+L.W*s,oy-28);g.moveTo(ox,oy-36);g.lineTo(ox,oy-20);g.moveTo(ox+L.W*s,oy-36);g.lineTo(ox+L.W*s,oy-20);g.stroke();g.fillText(fmt(L.W)+' ft',ox+L.W*s/2,oy-38);
-  g.save();g.translate(ox+L.W*s+36,oy+L.H*s/2);g.rotate(-Math.PI/2);g.fillText(fmt(L.H)+' ft',0,-8);g.restore();
-  g.beginPath();g.moveTo(ox+L.W*s+28,oy);g.lineTo(ox+L.W*s+28,oy+L.H*s);g.moveTo(ox+L.W*s+20,oy);g.lineTo(ox+L.W*s+36,oy);g.moveTo(ox+L.W*s+20,oy+L.H*s);g.lineTo(ox+L.W*s+36,oy+L.H*s);g.stroke();
-  if(L.LH>0){g.save();g.translate(ox-24,oy+L.LH*s/2);g.rotate(-Math.PI/2);g.font='600 16px "Plus Jakarta Sans",sans-serif';g.fillText('loft '+fmt(L.LH)+' ft',0,0);g.restore()}
-  g.textAlign='start';
-  const A=panels.reduce((t,p)=>t+p.w*p.h,0),act=sh.map((_,k)=>Math.round(panels.reduce((t,p,i)=>t+(assign[i]===k?p.w*p.h:0),0)/A*100));
-  $('#wleg').innerHTML=sh.map((x,k)=>`<li><span class="tile" style="${tileStyle(x.it)}"></span><div><b>${esc(x.it.code)}</b> <span class="hint" style="margin:0">${esc(x.it.name)}</span><div class="hint" style="margin:0">${esc(sub(x.it))} · target ${x.pc}%</div></div><i>${act[k]}%</i></li>`).join('');
-  if(legendBelow){let y=CH+40;for(let k=0;k<sh.length;k++){const it=sh[k].it,x=40+k*(cv.width-80)/sh.length;await drawTile(g,it,x,y,80,80);g.fillStyle='#17756a';g.font='800 30px "Plus Jakarta Sans",sans-serif';g.fillText(act[k]+'%',x+92,y+32);g.fillStyle='#1d1713';g.font='800 24px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x+92,y+66);g.fillStyle='#6d6259';g.font='500 17px "Plus Jakarta Sans",sans-serif';g.fillText(short(it.cat),x+92,y+92)}
-    g.fillStyle='#3b2a1f';g.fillRect(0,cv.height-50,cv.width,50);g.fillStyle='#f6efe7';g.font='700 20px "Plus Jakarta Sans",sans-serif';g.fillText((wt==='wl'?'Wardrobe + loft':'Wardrobe')+' '+fmt(L.W)+' × '+fmt(L.H)+' ft · Advance laminates',40,cv.height-18)}
+  const X1=ox+fsize.W*s,Y1=oy+fsize.H*s;g.beginPath();g.moveTo(ox,oy-30);g.lineTo(X1,oy-30);g.moveTo(ox,oy-38);g.lineTo(ox,oy-22);g.moveTo(X1,oy-38);g.lineTo(X1,oy-22);g.stroke();g.fillText(fmt(fsize.W)+' ft',(ox+X1)/2,oy-40);
+  g.beginPath();g.moveTo(X1+30,oy);g.lineTo(X1+30,Y1);g.moveTo(X1+22,oy);g.lineTo(X1+38,oy);g.moveTo(X1+22,Y1);g.lineTo(X1+38,Y1);g.stroke();g.save();g.translate(X1+40,(oy+Y1)/2);g.rotate(-Math.PI/2);g.fillText(fmt(fsize.H)+' ft',0,-4);g.restore();g.textAlign='start';
+  const tot=Object.values(fArea).reduce((a,b)=>a+b,0)||1,act=sh.map((_,k)=>Math.round(Object.keys(fArea).reduce((t,gp)=>t+(fassign[gp]===k?fArea[gp]:0),0)/tot*100));
+  const parts=sh.map((_,k)=>[...new Set(Object.keys(fArea).filter(gp=>fassign[gp]===k).map(gp=>GNAME[gp]||gp))].join(', '));
+  $('#wleg').innerHTML=sh.map((x,k)=>`<li><span class="tile" style="${tileStyle(x.it)}"></span><div><b>${esc(x.it.code)}</b> <span class="hint" style="margin:0">${esc(x.it.name)}</span><div class="hint" style="margin:0">${esc(parts[k]||'Not used. Tap a part to use it')}</div></div><i>${act[k]}%<small>target ${x.pc}%</small></i></li>`).join('');
+  if(legendBelow){let y=CH+30;for(let k=0;k<sh.length;k++){const it=sh[k].it,x=40+k*(cv.width-80)/sh.length,cw=(cv.width-80)/sh.length-110;await drawTile(g,it,x,y,90,90);g.fillStyle='#17756a';g.font='800 30px "Plus Jakarta Sans",sans-serif';g.fillText(act[k]+'%',x+104,y+30);g.fillStyle='#1d1713';g.font='800 24px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x+104,y+62);g.fillStyle='#6d6259';g.font='500 17px "Plus Jakarta Sans",sans-serif';wrapT(g,parts[k]||short(it.cat),x+104,y+88,cw,22)}
+    const tn=FTYPES.find(t=>t[0]===ftype)[1],sn=FSTYLES.find(t=>t[0]===fstyle)[1];g.fillStyle='#3b2a1f';g.fillRect(0,cv.height-56,cv.width,56);g.fillStyle='#f6efe7';g.font='700 21px "Plus Jakarta Sans",sans-serif';g.fillText(`${tn} · ${sn} · ${fmt(fsize.W)} × ${fmt(fsize.H)} ft · Advance laminates`,40,cv.height-21)}
 }
-const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 $('#wcv').onclick=e=>{const r=e.target.getBoundingClientRect(),c=$('#wcv'),x=((e.clientX-r.left)/r.width*c.width-WOX)/WS,y=((e.clientY-r.top)/r.height*c.height-WOY)/WS;
-  const i=panels.findIndex(p=>x>=p.x&&x<=p.x+p.w&&y>=p.y&&y<=p.y+p.h);if(i<0)return;const m=comboShares().length;
-  const grp=panels[i].g==='loft'?panels.map((p,j)=>p.g==='loft'?j:-1).filter(j=>j>=0):[i];const nv=(assign[i]+1)%m;grp.forEach(j=>assign[j]=nv);wdraw()};
-$('#wsave').onclick=async()=>{const c=document.createElement('canvas');c.width=1200;c.height=1240;await wdraw(c,true);c.toBlob(bl=>showImage(bl,'Wardrobe design','wardrobe-design.jpg'),'image/jpeg',0.9)};
+  const it=topAt(x,y);if(!it||it.k!=='lam')return;const m=comboShares().length;if(!m)return;fassign[it.grp]=((fassign[it.grp]??0)+1)%m;wdraw()};
+$('#wsave').onclick=async()=>{const c=document.createElement('canvas');c.width=1400;c.height=1300;await wdraw(c,true);c.toBlob(bl=>showImage(bl,'Furniture design','furniture-design.jpg'),'image/jpeg',0.9)};
 
 /* browse */
 let bcat='All',blimit=60;
