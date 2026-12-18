@@ -115,11 +115,21 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <section class="view" id="v-home">
 <div class="home">
 <button class="hcard" data-go="combine"><span class="ic">🎨</span><b>Make a combination</b><span>2 or 3 shades that go well together</span></button>
+<button class="hcard" data-go="codes"><span class="ic">🔢</span><b>Use my codes</b><span>Already chosen? Type the codes</span></button>
 <button class="hcard" data-go="interior"><span class="ic">🛋️</span><b>Design furniture</b><span>Wardrobe, cot, TV unit, kitchen by size</span></button>
 <button class="hcard" data-go="photo"><span class="ic">📷</span><b>Try on my photo</b><span>Put shades on a photo of your room</span></button>
 <button class="hcard" data-go="find"><span class="ic">🔍</span><b>Find a shade</b><span>Upload a laminate photo, get the code</span></button>
+<button class="hcard" data-go="browse"><span class="ic">📚</span><b>All shades</b><span>Search any code or name</span></button>
 </div>
-<button class="hlink" data-go="browse">See all shades →</button>
+</section>
+<section class="view" id="v-codes" hidden>
+<p class="step">Type your Advance codes</p>
+<p class="hint" style="margin-top:0">Add 1, 2 or 3 codes. Then save the board, try it on furniture or on your photo.</p>
+<div class="mycodes" id="mc1">
+<div class="row"><input type="search" class="mcin" data-i="1" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
+<div class="sugg" data-i="1"></div><div class="mcl" data-i="1"></div>
+<div class="row"><button class="go mcgo" data-i="1">Use these codes</button><button class="ghost mcclr" data-i="1">Clear</button></div></div>
+<div class="boards" id="boardsMine" style="margin-top:16px"></div>
 </section>
 <section class="view" id="v-combine" hidden>
 <style>
@@ -140,10 +150,6 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <div class="bar" id="presets" aria-label="Quick picks"></div>
 <details class="more" id="cmore"><summary><span>Choose each shade type<small>Wooden, matt, glossy, stone, flute…</small></span></summary><div class="in"><div class="slots" id="slots"></div></div></details>
 <div class="bar"><button class="go" id="make">Make 3 combinations</button></div>
-<details class="more"><summary><span>I already have codes<small>Type your Advance codes</small></span></summary><div class="in"><div class="mycodes" id="mc1">
-<div class="row"><input type="search" class="mcin" data-i="1" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
-<div class="sugg" data-i="1"></div><div class="mcl" data-i="1"></div>
-<div class="row"><button class="go mcgo" data-i="1">Use these codes</button><button class="ghost mcclr" data-i="1">Clear</button></div></div></div></details>
 <details class="more"><summary><span>How much of each shade<small>Auto, or set your own %</small></span></summary><div class="in"><div class="bar" id="pcSet"></div>
 </div></details>
 <p class="hint" id="count"></p>
@@ -323,8 +329,8 @@ function finList(it){return it.fins.map(f=>f+(D.fn[f]?' '+D.fn[f]:'')).join(' ·
 
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
-const VTITLE={combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
-function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='photo')renderPhotoUI()}
+const VTITLE={codes:'Use my codes',combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
+function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home'||v==='codes';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='photo')renderPhotoUI()}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* catalogue folders */
@@ -380,7 +386,7 @@ function makeBoard(avoid){
   for(const i of [0,1,2]){if(slots[i]==='None'){chosen[i]=null;continue}if(chosen[i])continue;const c=pick(slots[i],chosen.filter(Boolean),avoid);chosen[i]=c;if(c)avoid.add(c)}
   return chosen;
 }
-function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));if(myBoard)boards=[myBoard,boards[0],boards[1]];for(const k in pcBoard)delete pcBoard[k];renderBoards();renderComboPick()}
+function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));if(myBoard)boards=[myBoard,...boards];for(const k in pcBoard)delete pcBoard[k];renderBoards();renderComboPick()}
 
 /* combine UI */
 function renderPresets(){$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${p.join()===slots.join()}">${p.filter(c=>c!=='None').length===1?short(p[0])+' only (single tone)':p.filter(c=>c!=='None').map(short).join(' + ')}</button>`).join('')}
@@ -396,20 +402,23 @@ function renderAnchor(){
   if(anchor)$('#clrA').onclick=()=>{anchor=null;renderAnchor();makeAll()};
 }
 function renderBoards(){
-  $('#boards').innerHTML=boards.map((b,bi)=>{const sh=shares(b,bi);
+  const H=boards.map((b,bi)=>{const sh=shares(b,bi);
     if(!sh.length)return `<article class="board"><h3>Combination ${bi+1}</h3><p class="why">No shades of these looks in the selected catalogues. Add catalogues above or change the looks.</p></article>`;
     const cls=['main','',''];
-    return `<article class="board"><h3>${b.mine?(b.title||'My codes'):'Combination '+(bi+1)}</h3>
-    <div class="collage" style="${sh.length===1?'grid-template-columns:1fr;grid-template-rows:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span><span class="swap" data-swap="1">Swap</span></button>`).join('')}</div>
+    return `<article class="board"><h3>${b.mine?(b.title||'My codes'):'Combination '+(bi+(boards[0]&&boards[0].mine?0:1))}</h3>
+    <div class="collage" style="${sh.length===1?'grid-template-columns:1fr;grid-template-rows:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span>${b.mine?'':'<span class="swap" data-swap="1">Swap</span>'}</button>`).join('')}</div>
     <p class="why">${sh.map(s=>`${short(s.it.cat)} ${s.pc}% for ${ROLE[s.it.cat]}`).join(' · ')}</p>
     <ul class="legend">${sh.map(s=>`<li><b>${esc(s.it.code)}</b><span style="grid-column:auto;align-self:center;font-size:14px">${esc(s.it.name)}</span><label style="display:flex;align-items:center;gap:2px;font-weight:800;color:var(--acc)"><input class="pcin" type="number" inputmode="numeric" min="0" max="100" value="${s.pc}" data-b="${bi}" data-k="${sh.indexOf(s)}" aria-label="Percent for ${esc(s.it.code)}" style="width:64px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 6px;font:inherit;font-size:16px;color:inherit">%</label><span>${esc(sub(s.it))}</span></li>`).join('')}</ul>
-    <div class="acts">${b.mine?'':`<button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button>`}<button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make furniture</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`}).join('');
+    <div class="acts">${b.mine?'':`<button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button>`}<button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make furniture</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`});
+  $('#boards').innerHTML=H.filter((h,i)=>!boards[i].mine).join('');
+  $('#boardsMine').innerHTML=H.filter((h,i)=>boards[i].mine).join('')||'<p class="hint">Your board shows here after you tap <b>Use these codes</b>.</p>';
 }
-function shareText(b,bi){return `Laminate combination ${bi+1}:\n`+shares(b,bi).map(s=>`• ${s.pc}% ${s.it.code}${s.it.name?' '+s.it.name:''} (${CATDESC[s.it.cat]}, ${s.it.line})`).join('\n')}
+function shareText(b,bi){return `Laminate combination ${b.mine?'(my codes)':bi+(boards[0]&&boards[0].mine?0:1)}:\n`+shares(b,bi).map(s=>`• ${s.pc}% ${s.it.code}${s.it.name?' '+s.it.name:''} (${CATDESC[s.it.cat]}, ${s.it.line})`).join('\n')}
 $('#boards').onchange=e=>{const t=e.target;if(!t.classList.contains('pcin'))return;const bi=+t.dataset.b,k=+t.dataset.k;
   const cur=shares(boards[bi],bi).map(s=>s.pc);let v=Math.max(0,Math.min(100,Math.round(+t.value||0)));const rest=cur.reduce((x,y,i)=>i===k?x:x+y,0);
   const left=100-v;const nw=cur.map((p,i)=>i===k?v:rest?Math.round(p*left/rest):Math.round(left/(cur.length-1)));const fix=100-nw.reduce((x,y)=>x+y,0);const j=nw.findIndex((p,i)=>i!==k);if(j>=0)nw[j]+=fix;
   pcBoard[bi]=nw;renderBoards();if(curCombo===bi)wauto()};
+$('#boardsMine').onclick=e=>$('#boards').onclick(e);$('#boardsMine').onchange=e=>$('#boards').onchange(e);
 $('#boards').onclick=async e=>{
   const st=e.target.closest('.area'),act=e.target.closest('[data-act]');
   if(st){const b=+st.dataset.b,s=+st.dataset.s;
@@ -519,7 +528,7 @@ function labToCss(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,f=t=>t**3>0
 /* my photo */
 let pmode='quad',pbr=0,pimg=null,PW2=0,PH2=0,pbase=null,pL=null,pLb=null,pregs=[],ptaps=[],porig=false;
 function pItems(){return comboShares().map(s=>s.it)}
-function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
+function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+(boards[0]&&boards[0].mine?0:1))}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
   const its=pItems();if(pbr>=its.length)pbr=0;
   $('#pbrush').innerHTML=its.map((it,i)=>`<button class="brush" data-i="${i}" aria-pressed="${i===pbr}"><span class="tile" style="${tileStyle(it)}"></span>${esc(it.code)}<small class="hint" style="margin:0;font-weight:500">${esc(short(it.cat))}</small></button>`).join('');
   $('#modeHelp').textContent=pmode==='quad'?'Tap the 4 corners of one surface: a shutter, bed back, cabinet door or wall panel. It fills with the shade, following the angle of the photo.':'Tap a surface once and similar colour around it fills. Good for odd shapes, but it can spread onto nearby parts, so Tap 4 corners gives cleaner results.';
@@ -595,8 +604,8 @@ document.querySelectorAll('.sugg').forEach(box=>box.onclick=e=>{const b=e.target
 document.querySelectorAll('.mcl').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;myCodes=myCodes.filter(k=>k!==b.dataset.key);store.set('myCodes2',myCodes);renderMyCodes()});
 document.querySelectorAll('.mcclr').forEach(b=>b.onclick=()=>{myCodes=[];store.set('myCodes2',myCodes);myBoard=null;renderMyCodes();makeAll()});
 document.querySelectorAll('.mcgo').forEach(b=>b.onclick=()=>{const its=myCodes.map(byKey).filter(Boolean);if(!its.length){b.textContent='Add a code first';setTimeout(()=>b.textContent='Use these codes',1500);return}
-  myBoard=its.slice(0,3);myBoard.mine=true;delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,2)];curCombo=0;renderBoards();renderComboPick();
-  if(!$('#v-combine').hidden)document.querySelector('.board').scrollIntoView({behavior:'smooth'})});
+  myBoard=its.slice(0,3);myBoard.mine=true;delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,3)];curCombo=0;renderBoards();renderComboPick();
+  if(!$('#v-codes').hidden)$('#boardsMine').scrollIntoView({behavior:'smooth'})});
 
 /* describe your design: understand a typed or spoken request */
 let cust=null,custRoles=null;
@@ -665,7 +674,7 @@ function runDescribe(){
   if(!picked.length){$('#dsum').textContent='No shades found in that catalogue.';return}
   if(map.frame==null)map.frame=n>=2&&picked[1]?1:0;if(map.loft==null)map.loft=n>=2?map.frame:map.doors;
   custRoles=Object.assign(roles,{map,mapIt:{doors:picked[map.doors],frame:picked[map.frame],loft:picked[map.loft]}});
-  myBoard=picked.slice(0,3);myBoard.mine=true;myBoard.title='Your description';delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,2)];curCombo=0;
+  myBoard=picked.slice(0,3);myBoard.mine=true;myBoard.title='Your description';delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,3)];curCombo=0;
   ftype='custom';renderBoards();
   const nm=r=>{const x=picked[map[r]];return x?`${x.code}${x.name?' '+x.name:''}`:''};
   $('#dsum').innerHTML=`<b>Understood:</b> wall ${fmt(wall.w)} × ${fmt(wall.h)} ft, wardrobe ${fmt(wd.w)} × ${fmt(wd.h)} ft${door?`, door ${fmt(door.w)} × ${fmt(door.h)} ft`:''}${loft?`, loft ${fmt(loft.h)} ft high across ${fmt(loft.w)} ft`:''}${lines.length?`, only ${esc(lines.join(', '))}`:''}.<br>Wardrobe doors: ${esc(nm('doors'))}${order.includes('frame')?` · Frame: ${esc(nm('frame'))}`:''}${loft?` · Loft: ${esc(nm('loft'))}${roles.loft&&roles.loft.paint?' (plain, paint-like)':''}`:''}`;
@@ -711,7 +720,7 @@ const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const fv=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
 const handleType=()=>fhand!=='auto'?fhand:({handleless:'gprofile',traditional:'knob',shaker:'knob',fluted:'long',single:'bar'}[fstyle]||'bar');
 function comboShares(){const b=boards[curCombo]||[];return shares(b,curCombo)}
-function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
+function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+(boards[0]&&boards[0].mine?0:1))}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
 $('#comboPick').onchange=e=>{curCombo=+e.target.value;wauto()};
 const chips=(arr,cur,attr)=>arr.map(([k,n])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
 function renderFChips(){
@@ -974,9 +983,9 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
   renderMyCodes();setupDescribe();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
-  const h=location.hash.slice(1);show(['combine','find','browse','interior','photo'].includes(h)?h:'home');
+  const h=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo'].includes(h)?h:'home');
   document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});$('#bhome').onclick=()=>show('home');
-  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','find','browse','interior','photo'].includes(v)?v:'home')});
+  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo'].includes(v)?v:'home')});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
 }
 </script>
