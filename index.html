@@ -32,6 +32,18 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 #backbar{display:flex;align-items:center;gap:12px;padding-bottom:14px}#backbar[hidden]{display:none}
 #bhome{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px}
 #btitle{font-size:18px}
+.home3{display:grid;gap:12px}@media(min-width:800px){.home3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hcard.big{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:20px 18px;flex-wrap:wrap}.hcard.big .ic{font-size:40px}.hcard.big b{font-size:20px;flex:1;min-width:60%}.hcard.big span:last-child{flex-basis:100%;padding-left:54px;margin-top:-6px}
+.ez{max-width:620px;margin:0 auto}.ezstep{color:var(--acc);font-weight:800;margin:0 0 4px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.eztiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:560px){.eztiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.eztile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:2px solid var(--line);background:var(--panel);border-radius:14px;font:inherit;font-weight:700;font-size:15px;color:inherit;padding:8px;text-align:center}
+.eztile i{font-style:normal;font-size:30px}.eztile[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:#eef7f5}
+.ezlooks{display:grid;gap:8px}.ezlook{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;text-align:left;min-height:64px}
+.ezlook[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}.ezlook[disabled]{opacity:.4}.ezlook .sw{display:flex;gap:3px}.ezlook .sw i{width:30px;height:40px;border-radius:6px;display:block}.ezlook b{font-size:16px}.ezlook small{display:block;color:var(--mute);font-size:13px}
+.ezl{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:0 0 4px}
+.go.wide,.ghost.wide{width:100%;margin-top:16px}.ez2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.ez2 button{width:100%;min-height:50px}.go.wa{background:#1f9d55}
+#ecv{width:100%;display:block;border-radius:14px;background:var(--panel);touch-action:manipulation}
+.nf{background:#fff4e0;border:1px solid #e7c58a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
 .home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:800px){.home{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .hcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px;min-height:150px;color:inherit;font:inherit}
@@ -114,13 +126,48 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 .acts .ghost{flex:1 1 auto}
 </style>
 <section class="view" id="v-home">
-<div class="home">
-<button class="hcard" data-go="combine"><span class="ic">🎨</span><b>Make a combination</b><span>2 or 3 shades that go well together</span></button>
-<button class="hcard" data-go="codes"><span class="ic">🔢</span><b>Use my codes</b><span>Already chosen? Type the codes</span></button>
-<button class="hcard" data-go="interior"><span class="ic">🛋️</span><b>Design furniture</b><span>Wardrobe, cot, TV unit, kitchen by size</span></button>
-<button class="hcard" data-go="photo"><span class="ic">📷</span><b>Try on my photo</b><span>Put shades on a photo of your room</span></button>
-<button class="hcard" data-go="find"><span class="ic">🔍</span><b>Find a shade</b><span>Upload a laminate photo, get the code</span></button>
-<button class="hcard" data-go="browse"><span class="ic">📚</span><b>All shades</b><span>Search any code or name</span></button>
+<p class="step" style="font-size:20px">What would you like to do?</p>
+<div class="home3">
+<button class="hcard big" data-ez="codes"><span class="ic">🔢</span><b>I have shade codes</b><span>Type your Advance codes and see them on your furniture</span></button>
+<button class="hcard big" data-ez="suggest"><span class="ic">✨</span><b>Suggest shades for me</b><span>Pick your furniture and a look, we choose the shades</span></button>
+<button class="hcard big" data-go="find"><span class="ic">🔍</span><b>Find a shade from a photo</b><span>Upload a laminate photo, get the nearest codes</span></button>
+</div>
+<details class="more" style="margin-top:22px"><summary><span>More tools<small>For showroom staff</small></span></summary><div class="in"><div class="bar">
+<button class="chip" data-go="combine">Combination boards</button><button class="chip" data-go="interior">Full furniture designer</button><button class="chip" data-go="photo">Try on a room photo</button><button class="chip" data-go="browse">All shades</button></div></div></details>
+</section>
+<section class="view" id="v-easy" hidden>
+<div class="ez">
+<p class="ezstep" id="ezStep"></p>
+<div id="es1">
+<p class="step">What are you making?</p>
+<div class="eztiles" id="ezT"></div>
+<p class="step">Size</p>
+<div class="nums"><div><label class="ezl" for="ew" id="ewL">Width (ft)</label><input class="num" id="ew" type="number" inputmode="decimal" min="2" max="40" step="0.5"></div><div><label class="ezl" for="eh" id="ehL">Height (ft)</label><input class="num" id="eh" type="number" inputmode="decimal" min="1" max="14" step="0.5"></div></div>
+<button class="go wide" id="ez1n">Next</button>
+</div>
+<div id="es2" hidden>
+<div id="ezCodes">
+<p class="step">Type your shade codes</p>
+<p class="hint" style="margin-top:0">Add 1, 2 or 3 codes from the Advance catalogue.</p>
+<div class="mycodes" id="mc3"><div class="row"><input type="search" class="mcin" data-i="3" placeholder="e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off" inputmode="search"></div><div class="sugg" data-i="3"></div><div class="mcl" data-i="3"></div></div>
+</div>
+<div id="ezLook">
+<p class="step">Which catalogue?</p>
+<div class="bar" id="ezCat"></div>
+<p class="step">Which look?</p>
+<div class="ezlooks" id="ezL"></div>
+</div>
+<button class="go wide" id="ez2n">Show my design</button>
+<button class="ghost wide" id="ez2b">← Back</button>
+</div>
+<div id="es3" hidden>
+<canvas id="ecv" width="1000" height="760" aria-label="Your furniture design"></canvas>
+<p class="hint" style="text-align:center;margin:6px 0 0">Tap any part to change its shade.</p>
+<ul class="wleg" id="eleg"></ul>
+<button class="go wide" id="ezOther">Show other shades</button>
+<div class="ez2"><button class="go" id="ezSave">Save image</button><button class="go wa" id="ezWa">WhatsApp</button></div>
+<div class="ez2"><button class="ghost" id="ez3s">← Change shades</button><button class="ghost" id="ez3f">← Change furniture</button></div>
+</div>
 </div>
 </section>
 <section class="view" id="v-codes" hidden>
@@ -331,8 +378,8 @@ function finList(it){return it.fins.map(f=>f+(D.fn[f]?' '+D.fn[f]:'')).join(' ·
 
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
-const VTITLE={codes:'Use my codes',combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
-function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home'||v==='codes';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='photo')renderPhotoUI()}
+const VTITLE={easy:'',codes:'Use my codes',combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
+function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home'||v==='codes'||v==='easy';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='easy'&&D)eGo(eStep);if(v==='photo')renderPhotoUI()}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* catalogue folders */
@@ -604,9 +651,11 @@ $('#psave').onclick=async()=>{if(!pimg)return;const its=pItems(),c=$('#pcv'),W=c
 let myCodes=store.get('myCodes2',[]),myBoard=null;
 const ckey=x=>x.li+'|'+x.code,byKey=key=>ALL.find(x=>ckey(x)===key);
 const normC=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function nearCodes(n){const num=n.replace(/^[A-Z]+/,''),out=[];for(let L=num.length-1;L>=2&&out.length<5;L--){const pre=num.slice(0,L);for(const x of ALL){const c=normC(x.code.split(' ')[0]).replace(/^[A-Z]+/,'');if(c.startsWith(pre)&&!out.includes(x))out.push(x);if(out.length>=5)break}}return out}
 function findCodes(q){const n=normC(q);if(!n)return[];const ex=[],st=[];for(const x of ALL){const c=normC(x.code),num=normC(x.code.split(' ')[0]),fins=x.fins.map(f=>num+f);if(c===n||num===n||fins.includes(n))ex.push(x);else if(c.startsWith(n)||normC(x.name).includes(n))st.push(x)}return ex.concat(st).slice(0,6)}
 function renderMyCodes(){document.querySelectorAll('.mcl').forEach(el=>el.innerHTML=myCodes.map(byKey).filter(Boolean).map(x=>`<span><i class="tile" style="${tileStyle(x)}"></i>${esc(x.code)} <small class="hint" style="margin:0;font-weight:500">${esc(short(x.cat))}</small><button data-key="${esc(ckey(x))}" aria-label="Remove ${esc(x.code)}">×</button></span>`).join('')||'<span class="hint" style="border:0;background:none;font-weight:500;margin:0">No codes added yet</span>')}
-document.querySelectorAll('.mcin').forEach(inp=>inp.oninput=()=>{const box=inp.closest('.mycodes').querySelector('.sugg');const r=findCodes(inp.value);
+document.querySelectorAll('.mcin').forEach(inp=>inp.oninput=()=>{const box=inp.closest('.mycodes').querySelector('.sugg');const r=findCodes(inp.value);const nq=normC(inp.value);
+  if(!r.length&&nq.length>=3){const near=nearCodes(nq);box.innerHTML=`<div class="nf">No shade with code <b>${esc(inp.value.trim())}</b> in the 19 Advance catalogues. Check the number on the sample.${near.length?' Similar codes:':''}</div>`+near.map(x=>`<button data-k="${x.k}"><i class="tile" style="${tileStyle(x)}"></i><b>${esc(x.code)}</b> ${esc(x.name)} <small class="hint" style="margin:0">${esc(short(x.cat))} · ${esc(x.line)}</small></button>`).join('');return}
   box.innerHTML=r.map(x=>`<button data-k="${x.k}"><i class="tile" style="${tileStyle(x)}"></i><b>${esc(x.code)}</b> ${esc(x.name)} <small class="hint" style="margin:0">${esc(short(x.cat))} · ${esc(x.line)}</small></button>`).join('')});
 document.querySelectorAll('.sugg').forEach(box=>box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const key=ckey(ALL[+b.dataset.k]);if(!myCodes.includes(key)){if(myCodes.length>=3)myCodes.shift();myCodes.push(key)}store.set('myCodes2',myCodes);box.innerHTML='';box.closest('.mycodes').querySelector('.mcin').value='';renderMyCodes()});
 document.querySelectorAll('.mcl').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;myCodes=myCodes.filter(k=>k!==b.dataset.key);store.set('myCodes2',myCodes);renderMyCodes()});
@@ -940,7 +989,7 @@ function drawHandle(g,it,x,y,w,h,s){const ht=handleType(),pc=PCOL[fprof],trad=ht
 async function wdraw(cv=$('#wcv'),legendBelow=false){
   if(!D)return;const sh=comboShares();if(!sh.length||!fitems.length)return;const dh=Math.round(Math.min(cv.width*0.95,Math.max(cv.width*0.42,cv.width*(fsize.H+2.2)/(fsize.W+2.2))));cv.height=dh+(legendBelow?260:0);const g=cv.getContext('2d'),CW=cv.width,CH=dh;
   g.fillStyle='#ece7df';g.fillRect(0,0,cv.width,cv.height);
-  const pad=80,s=Math.min((CW-pad*2)/fsize.W,(CH-pad*2)/fsize.H),ox=(CW-fsize.W*s)/2,oy=(CH-fsize.H*s)/2+12;if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
+  const pad=80,s=Math.min((CW-pad*2)/fsize.W,(CH-pad*2)/fsize.H),ox=(CW-fsize.W*s)/2,oy=(CH-fsize.H*s)/2+12;cv._g=[s,ox,oy];if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
   g.fillStyle='#d9d2c7';g.fillRect(0,oy+fsize.H*s,cv.width,CH-(oy+fsize.H*s));
   const P=p=>[ox+p[0]*s,oy+p[1]*s],path=poly=>{g.beginPath();poly.forEach((q,i)=>{const [x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
   const bbox=poly=>{const xs=poly.map(q=>q[0]),ys=poly.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);return [x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0]};
@@ -963,9 +1012,9 @@ async function wdraw(cv=$('#wcv'),legendBelow=false){
   g.fillStyle='#3b2a1f';g.strokeStyle='#3b2a1f';g.lineWidth=1.5;g.font='700 20px "Plus Jakarta Sans",sans-serif';g.textAlign='center';
   const X1=ox+fsize.W*s,Y1=oy+fsize.H*s;g.beginPath();g.moveTo(ox,oy-30);g.lineTo(X1,oy-30);g.moveTo(ox,oy-38);g.lineTo(ox,oy-22);g.moveTo(X1,oy-38);g.lineTo(X1,oy-22);g.stroke();g.fillText(fmt(fsize.W)+' ft',(ox+X1)/2,oy-40);
   g.beginPath();g.moveTo(X1+30,oy);g.lineTo(X1+30,Y1);g.moveTo(X1+22,oy);g.lineTo(X1+38,oy);g.moveTo(X1+22,Y1);g.lineTo(X1+38,Y1);g.stroke();g.save();g.translate(X1+40,(oy+Y1)/2);g.rotate(-Math.PI/2);g.fillText(fmt(fsize.H)+' ft',0,-4);g.restore();g.textAlign='start';
-  const tot=Object.values(fArea).reduce((a,b)=>a+b,0)||1,act=sh.map((_,k)=>Math.round(Object.keys(fArea).reduce((t,gp)=>t+(fassign[gp]===k?fArea[gp]:0),0)/tot*100));
+  const tot=Object.values(fArea).reduce((a,b)=>a+b,0)||1,act=window.lastAct=sh.map((_,k)=>Math.round(Object.keys(fArea).reduce((t,gp)=>t+(fassign[gp]===k?fArea[gp]:0),0)/tot*100));
   const gname=gp=>GNAME[gp]||(gp.startsWith('W')?(ftype==='cot'||ftype==='bedset'?'Headboard / wall panel':ftype==='mandir'?'Mandir arch':'Wall panel'):null)||({Ot:'Upper sections',Ob:'Lower sections',Ou:'Upper doors',Ol:'Lower doors',O0:'Left shutter',O1:'Right shutter'}[gp])||(gp.endsWith('t')&&gp.startsWith('Q')?'Upper sections':gp.endsWith('b')&&gp.startsWith('Q')?'Lower sections':null)||(gp.startsWith('Q')?(gp.endsWith('c')?'Centre shutters':gp==='Q0'?'Outer shutters':'Middle shutters'):gp);
-  const parts=sh.map((_,k)=>[...new Set(Object.keys(fArea).filter(gp=>fassign[gp]===k).map(gname))].join(', '));
+  const parts=window.lastParts=sh.map((_,k)=>[...new Set(Object.keys(fArea).filter(gp=>fassign[gp]===k).map(gname))].join(', '));
   const hw=[FHAND.find(h=>h[0]===handleType())?.[1],fitems.some(i=>i.k==='glass')?[...new Set(fitems.filter(i=>i.k==='glass').map(i=>i.kind))].map(k=>FGLASS.find(f=>f[0]===k)[1]+(k==='mirror'?'':' glass')).join(', '):null,FPROF.find(p=>p[0]===fprof)[1]+' hardware'].filter(Boolean).join(' · ');
   $('#wleg').innerHTML=sh.map((x,k)=>`<li><span class="tile" style="${tileStyle(x.it)}"></span><div><b>${esc(x.it.code)}</b> <span class="hint" style="margin:0">${esc(x.it.name)}</span><div class="hint" style="margin:0">${esc(parts[k]||'Not used. Tap a part to use it')}</div></div><i>${act[k]}%<small>${ftype==='custom'?'of the area':'target '+x.pc+'%'}</small></i></li>`).join('')+`<li class="hint" style="display:block">Hardware: ${esc(hw)}</li>`+(sh.some(x=>PANELONLY.includes(x.it.cat))?`<li class="hint" style="display:block">Flute panels and louvers go only on wall panels, a headboard or a small feature strip, never on shutters, so they may cover less than their target.</li>`:'')+(fstyle==='single'&&sh.length>1?`<li class="hint" style="display:block"><b>Single tone</b> uses only the main shade on the furniture. Pick another design style to use all shades.</li>`:'');
   if(legendBelow){let y=CH+30;for(let k=0;k<sh.length;k++){const it=sh[k].it,x=40+k*(cv.width-80)/sh.length,cw=(cv.width-80)/sh.length-110;await drawTile(g,it,x,y,90,90);g.fillStyle='#17756a';g.font='800 30px "Plus Jakarta Sans",sans-serif';g.fillText(act[k]+'%',x+104,y+30);g.fillStyle='#1d1713';g.font='800 24px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x+104,y+62);g.fillStyle='#6d6259';g.font='500 17px "Plus Jakarta Sans",sans-serif';wrapT(g,parts[k]||short(it.cat),x+104,y+88,cw,22)}
@@ -975,6 +1024,48 @@ async function wdraw(cv=$('#wcv'),legendBelow=false){
 $('#wcv').onclick=e=>{const r=e.target.getBoundingClientRect(),c=$('#wcv'),x=((e.clientX-r.left)/r.width*c.width-WOX)/WS,y=((e.clientY-r.top)/r.height*c.height-WOY)/WS;
   const it=topAt(x,y);if(!it||it.k!=='lam')return;const ok=allowedFor(it.grp);if(!ok.length)return;const ci=ok.indexOf(fassign[it.grp]);fassign[it.grp]=ok[(ci+1)%ok.length];wdraw()};
 $('#wsave').onclick=async()=>{const c=document.createElement('canvas');c.width=1400;c.height=1300;await wdraw(c,true);c.toBlob(bl=>showImage(bl,'Furniture design','furniture-design.jpg'),'image/jpeg',0.9)};
+
+
+/* easy flow */
+const EZT=[['wardrobe','Wardrobe','🚪'],['wloft','Wardrobe + loft','🗄️'],['sliding','Sliding wardrobe','↔️'],['cot','Bed with back panel','🛏️'],['tv','TV unit','📺'],['kbase','Kitchen base','🍳'],['kwall','Kitchen wall unit','🧰'],['panel','Wall panel','🧱']];
+const EZL=[['Wooden + plain',['Wooden','Matt Plain','None']],['Wooden + glossy',['Wooden','Glossy Plain','None']],['Wooden + 2 plains',['Wooden','Matt Plain','Glossy Plain']],['Only wooden',['Wooden','None','None']],['Only plain',['Matt Plain','None','None']],['Stone + wooden',['Stone','Wooden','None']],['Flute panel + plain',['Flute','Matt Plain','None']],['Any 2 shades',['Any','Any','None']]];
+const EZC=[['All catalogues',null],['1mm Laminate',['1mm Laminate']],['0.8mm Omega',['Omega 0.8mm']],['Acrylic / PU',['Acrylic & PU Laminate']]];
+const FLUTEL=['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X4','Flawless Flutes X5','Flawless Flutes XL1','Flawless Flutes XL2','XDPC Wall Panel'];
+let em='codes',eT=store.get('eT','wardrobe'),eL=store.get('eL',0),eC=store.get('eC',0),eStep=1;
+const eLines=()=>{const c=EZC[eC][1];return c?new Set([...c,...FLUTEL].map(l=>D.lines.indexOf(l))):new Set(D.lines.map((_,i)=>i))};
+function ezStart(mode){em=mode;eStep=1;show('easy')}
+function eGo(n){eStep=n;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#ezStep').textContent=`Step ${n} of 3`;$('#btitle').textContent=em==='codes'?'I have shade codes':'Suggest shades';
+  if(n===1)eR1();if(n===2)eR2();if(n===3)eApply();scrollTo(0,0)}
+function eR1(){$('#ezT').innerHTML=EZT.map(([k,n,i])=>`<button class="eztile" data-t="${k}" aria-pressed="${k===eT}"><i>${i}</i>${n}</button>`).join('');eSize(false)}
+function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];
+  $('#ewL').textContent=eT==='cot'?'Bed width (ft)':['kbase','kwall'].includes(eT)?'Kitchen length (ft)':'Width (ft)';$('#ehL').textContent=eT==='cot'?'Wall panel height (ft)':eT==='panel'?'Wall height (ft)':'Height (ft)'}
+$('#ezT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;eT=b.dataset.t;store.set('eT',eT);eR1();eSize(false)};
+['#ew','#eh'].forEach(id=>$(id).onchange=()=>{const sv=store.get('eSize',{});sv[eT]=[+$('#ew').value||FDEF[eT][0],+$('#eh').value||FDEF[eT][1]];store.set('eSize',sv)});
+$('#ez1n').onclick=()=>eGo(2);
+function eR2(){$('#ezCodes').hidden=em!=='codes';$('#ezLook').hidden=em==='codes';renderMyCodes();
+  if(em==='codes'){setTimeout(()=>{if(!myCodes.length)$('#mc3 .mcin').focus()},50);return}
+  $('#ezCat').innerHTML=EZC.map(([n],i)=>`<button class="chip" data-c="${i}" aria-pressed="${i===eC}">${n}</button>`).join('');
+  const L=eLines(),pool=ALL.filter(x=>L.has(x.li));
+  $('#ezL').innerHTML=EZL.map(([n,s],i)=>{const ok=s.every(c=>c==='None'||c==='Any'||pool.some(x=>x.cat===c));const ex=s.filter(c=>c!=='None').map(c=>pool.find(x=>c==='Any'||x.cat===c));
+    return `<button class="ezlook" data-l="${i}" aria-pressed="${i===eL&&ok}" ${ok?'':'disabled'}><span class="sw">${ex.map(x=>x?`<i style="${tileStyle(x)}"></i>`:'').join('')}</span><span><b>${n}</b>${ok?'':'<small>Not in this catalogue</small>'}</span></button>`}).join('');
+  if($('#ezL [data-l="'+eL+'"]').disabled)eL=[...document.querySelectorAll('#ezL .ezlook')].findIndex(b=>!b.disabled)}
+$('#ezCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;eC=+b.dataset.c;store.set('eC',eC);eR2()};
+$('#ezL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;eL=+b.dataset.l;store.set('eL',eL);eR2()};
+$('#ez2n').onclick=()=>{if(em==='codes'&&!myCodes.map(byKey).filter(Boolean).length){$('#mc3 .mcin').focus();$('#ez2n').textContent='Add a code first';setTimeout(()=>$('#ez2n').textContent='Show my design',1500);return}eGo(3)};
+$('#ez2b').onclick=()=>eGo(1);$('#ez3s').onclick=()=>eGo(2);$('#ez3f').onclick=()=>eGo(1);
+function eApply(){ftype=eT;$('#ww').value=+$('#ew').value||FDEF[eT][0];$('#wh').value=+$('#eh').value||FDEF[eT][1];$('#wn').value='';shutterOpts.lastT=null;fstyle='modern';fhand='auto';fglass='auto';
+  if(em==='codes'){const its=myCodes.map(byKey).filter(Boolean).slice(0,3);myBoard=its;myBoard.mine=true;myBoard.title='My codes';delete pcBoard[0];boards=[myBoard,...boards.filter(b=>!b.mine).slice(0,3)];curCombo=0;$('#ezOther').hidden=true}
+  else{const L=eLines();sel.clear();L.forEach(i=>sel.add(i));applyCats();slots=EZL[eL][1].slice();store.set('slots',slots);renderSlots();renderPresets();makeAll();curCombo=Math.max(0,boards.findIndex(b=>!b.mine));$('#ezOther').hidden=false}
+  renderBoards();renderComboPick();eDraw()}
+async function eDraw(){await wdraw($('#ecv'));$('#eleg').innerHTML=$('#wleg').innerHTML.replace(/<small>[^<]*<\/small>/g,'');[...$('#eleg').children].forEach(li=>{if(/only on wall panels|single tone/i.test(li.textContent))li.remove()})}
+$('#ezOther').onclick=()=>{const avoid=new Set(boards.flat());boards[curCombo]=makeBoard(avoid);delete pcBoard[curCombo];renderBoards();renderComboPick();eDraw()};
+$('#ecv').onclick=e=>{const c=$('#ecv'),r=c.getBoundingClientRect(),[s,ox,oy]=c._g||[1,0,0],x=((e.clientX-r.left)/r.width*c.width-ox)/s,y=((e.clientY-r.top)/r.height*c.height-oy)/s;
+  const it=topAt(x,y);if(!it||it.k!=='lam')return;const ok=allowedFor(it.grp);if(!ok.length)return;const ci=ok.indexOf(fassign[it.grp]);fassign[it.grp]=ok[(ci+1)%ok.length];eDraw();wdraw()};
+$('#ezSave').onclick=()=>$('#wsave').onclick();
+$('#ezWa').onclick=()=>{const sh=comboShares(),tn=(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1];
+  const t=`${tn} ${fmt(fsize.W)} × ${fmt(fsize.H)} ft\n`+sh.map((x,k)=>`• ${x.it.code}${x.it.name?' '+x.it.name:''} – ${(window.lastAct||[])[k]??x.pc}% (${(window.lastParts||[])[k]||short(x.it.cat)})`).join('\n')+'\nAdvance laminates';
+  open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
+document.addEventListener('click',e=>{const z=e.target.closest('[data-ez]');if(z)ezStart(z.dataset.ez)});
 
 /* browse */
 let bcat='All',blimit=60;
@@ -991,9 +1082,9 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
   renderMyCodes();setupDescribe();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
-  const h=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo'].includes(h)?h:'home');
+  const h=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy'].includes(h)?h:'home');
   document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});$('#bhome').onclick=()=>show('home');
-  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo'].includes(v)?v:'home')});
+  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy'].includes(v)?v:'home')});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
 }
 </script>
