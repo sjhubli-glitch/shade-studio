@@ -39,6 +39,7 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 .hcard b{font-size:18px;line-height:1.2}
 .hcard span{color:var(--mute);font-size:14px;line-height:1.35}
 .hlink{display:block;margin:18px auto 0;background:none;border:0;color:var(--acc);font-weight:700;font-size:16px;min-height:44px}
+.warnbox{background:#fff4e0;border:1px solid #e7c58a;border-radius:14px;padding:12px 14px;margin:12px 0;font-size:15px;line-height:1.4}.warnbox[hidden]{display:none}.warnbox .bar{margin-top:10px}
 details.more{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:14px 0}
 details.more>summary{padding:12px 14px;min-height:48px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
 details.more>summary::-webkit-details-marker{display:none}
@@ -149,6 +150,7 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <p class="step">Pick the look</p>
 <div class="bar" id="presets" aria-label="Quick picks"></div>
 <details class="more" id="cmore"><summary><span>Choose each shade type<small>Wooden, matt, glossy, stone, flute…</small></span></summary><div class="in"><div class="slots" id="slots"></div></div></details>
+<div id="lookWarn" class="warnbox" hidden></div>
 <div class="bar"><button class="go" id="make">Make 3 combinations</button></div>
 <details class="more"><summary><span>How much of each shade<small>Auto, or set your own %</small></span></summary><div class="in"><div class="bar" id="pcSet"></div>
 </div></details>
@@ -341,6 +343,11 @@ function renderCats(){
 function applyCats(){ITEMS=ALL.filter(x=>sel.has(x.li));store.set('cats',[...sel]);renderCats();renderCount()}
 $('#catList').onchange=e=>{const i=+e.target.dataset.li;e.target.checked?sel.add(i):sel.delete(i);applyCats();refreshAll()};
 $('#catList').onclick=e=>{const g=e.target.dataset.g;if(!g)return;e.preventDefault();const ls=GROUPS.find(x=>x[0]===g)[1].map(l=>D.lines.indexOf(l));const on=ls.every(i=>sel.has(i));ls.forEach(i=>on?sel.delete(i):sel.add(i));applyCats();refreshAll()};
+function missingLooks(){return [...new Set(slots.filter(c=>c&&D.cats.includes(c)))].filter(c=>!ITEMS.some(x=>x.cat===c))}
+function addMissingCats(){const miss=missingLooks();ALL.forEach(x=>{if(miss.includes(x.cat))sel.add(x.li)});applyCats();refreshAll()}
+function renderWarn(){const el=$('#lookWarn');if(!el)return;const miss=missingLooks();el.hidden=!miss.length;if(!miss.length)return;
+  el.innerHTML=`<b>${miss.map(short).join(', ')}</b> ${miss.length>1?'are':'is'} not in the ${sel.size} catalogue${sel.size>1?'s':''} you picked.<div class="bar"><button class="go" data-w="add">Add catalogues that have ${miss.length>1?'them':'it'}</button><button class="ghost" data-w="all">Use all catalogues</button></div>`}
+document.addEventListener('click',e=>{const w=e.target.closest('[data-w]');if(!w)return;if(w.dataset.w==='add')addMissingCats();else{D.lines.forEach((l,i)=>sel.add(i));applyCats();refreshAll()}});
 function refreshAll(){makeAll();renderBrowse();renderMatches()}
 function renderCount(){$('#count').textContent=D.cats.map(c=>short(c)+' '+ITEMS.filter(x=>x.cat===c).length).join(' · ')}
 
@@ -386,7 +393,7 @@ function makeBoard(avoid){
   for(const i of [0,1,2]){if(slots[i]==='None'){chosen[i]=null;continue}if(chosen[i])continue;const c=pick(slots[i],chosen.filter(Boolean),avoid);chosen[i]=c;if(c)avoid.add(c)}
   return chosen;
 }
-function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));if(myBoard)boards=[myBoard,...boards];for(const k in pcBoard)delete pcBoard[k];renderBoards();renderComboPick()}
+function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));if(myBoard)boards=[myBoard,...boards];for(const k in pcBoard)delete pcBoard[k];renderWarn();renderBoards();renderComboPick()}
 
 /* combine UI */
 function renderPresets(){$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${p.join()===slots.join()}">${p.filter(c=>c!=='None').length===1?short(p[0])+' only (single tone)':p.filter(c=>c!=='None').map(short).join(' + ')}</button>`).join('')}
@@ -395,7 +402,7 @@ function renderSlots(){
   const opts=c=>['Any',...D.cats,'None'].map(k=>`<option value="${k}" ${k===c?'selected':''}>${k==='Any'?'Any look':k==='None'?'None (use 2 shades)':CATDESC[k]}</option>`).join('');
   $('#slots').innerHTML=slots.map((c,i)=>`<div><label for="s${i}">Shade ${i+1}</label><select id="s${i}" data-i="${i}">${opts(c)}</select></div>`).join('');
 }
-$('#slots').onchange=e=>{slots[e.target.dataset.i]=e.target.value;store.set('slots',slots);renderPresets()};
+$('#slots').onchange=e=>{slots[e.target.dataset.i]=e.target.value;store.set('slots',slots);renderPresets();renderWarn()};
 $('#make').onclick=makeAll;
 function renderAnchor(){
   $('#anchorBox').innerHTML=anchor?`<div class="anchor"><span class="tile" style="${tileStyle(anchor)}"></span><div style="flex:1"><b>${esc(anchor.code)}</b> is kept in every board<div class="hint" style="margin:0">${esc(sub(anchor))}</div></div><button class="ghost" id="clrA">Remove</button></div>`:'';
@@ -403,7 +410,7 @@ function renderAnchor(){
 }
 function renderBoards(){
   const H=boards.map((b,bi)=>{const sh=shares(b,bi);
-    if(!sh.length)return `<article class="board"><h3>Combination ${bi+1}</h3><p class="why">No shades of these looks in the selected catalogues. Add catalogues above or change the looks.</p></article>`;
+    if(!sh.length)return `<article class="board"><h3>Combination ${bi+(boards[0]&&boards[0].mine?0:1)}</h3><p class="why">No shades of these looks in the selected catalogues.</p><div class="acts"><button class="go" data-act="addcats">Add the missing catalogues</button></div></article>`;
     const cls=['main','',''];
     return `<article class="board"><h3>${b.mine?(b.title||'My codes'):'Combination '+(bi+(boards[0]&&boards[0].mine?0:1))}</h3>
     <div class="collage" style="${sh.length===1?'grid-template-columns:1fr;grid-template-rows:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span>${b.mine?'':'<span class="swap" data-swap="1">Swap</span>'}</button>`).join('')}</div>
@@ -425,6 +432,7 @@ $('#boards').onclick=async e=>{
     if(e.target.dataset.swap){const others=boards[b].filter((x,i)=>i!==s&&x);const avoid=new Set(boards.flat());boards[b][s]=pick(boards[b].mine?boards[b][s].cat:slots[s],others,avoid)||boards[b][s];renderBoards();renderComboPick()}
     else openShade(boards[b][s]);return}
   if(!act)return;const b=+act.dataset.b;
+  if(act.dataset.act==='addcats'){addMissingCats();return}
   if(act.dataset.act==='shuffle'){const avoid=new Set(boards.filter((x,i)=>i!==b).flat());boards[b]=makeBoard(avoid);delete pcBoard[b];renderBoards();renderComboPick()}
   if(act.dataset.act==='copy'){try{await navigator.clipboard.writeText(shareText(boards[b],b));act.textContent='Copied'}catch(_){act.textContent='Copy failed'}setTimeout(()=>act.textContent='Copy codes',1600)}
   if(act.dataset.act==='img')boardImage(b);
