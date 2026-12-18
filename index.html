@@ -91,6 +91,23 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 .acts .ghost{flex:1 1 auto}
 </style>
 <section class="view" id="v-combine">
+<style>
+.mycodes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
+.mycodes h4{margin:0 0 4px;font-size:16px}
+.mycodes .row{display:flex;gap:8px;margin-top:8px}
+.mycodes input{flex:1;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
+.mcl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mcl span{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:4px 4px 4px 4px;background:var(--bg);font-weight:700;font-size:14px}
+.mcl .tile{width:36px;height:36px;border-radius:8px}
+.mcl button{border:0;background:none;font-size:22px;min-width:36px;min-height:36px;line-height:1}
+.sugg{display:grid;gap:4px;margin-top:6px}
+.sugg button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 8px;min-height:44px;font-size:14px}
+.sugg .tile{width:32px;height:32px;border-radius:6px;flex:none}
+</style>
+<div class="mycodes" id="mc1"><h4>Use my codes</h4><p class="hint" style="margin:0">Already chosen your Advance shades? Type 1 to 3 codes and the boards, furniture and photo use exactly these.</p>
+<div class="row"><input type="search" class="mcin" data-i="1" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
+<div class="sugg" data-i="1"></div><div class="mcl" data-i="1"></div>
+<div class="row"><button class="go mcgo" data-i="1">Use these codes</button><button class="ghost mcclr" data-i="1">Clear</button></div></div>
 <div class="bar" id="presets" aria-label="Quick picks"></div>
 <div class="slots" id="slots"></div>
 <div class="bar"><button class="go" id="make">Make 3 combinations</button></div>
@@ -162,6 +179,10 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <div>
 <label for="comboPick">Combination</label>
 <select id="comboPick"></select>
+<div class="mycodes" id="mc2"><h4>Use my codes</h4><p class="hint" style="margin:0">Already chosen your Advance shades? Type 1 to 3 codes and the boards, furniture and photo use exactly these.</p>
+<div class="row"><input type="search" class="mcin" data-i="2" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
+<div class="sugg" data-i="2"></div><div class="mcl" data-i="2"></div>
+<div class="row"><button class="go mcgo" data-i="2">Use these codes</button><button class="ghost mcclr" data-i="2">Clear</button></div></div>
 <p class="lbl">Furniture</p>
 <div id="ftype"></div>
 <p class="lbl">Design style</p>
@@ -313,7 +334,7 @@ function makeBoard(avoid){
   for(const i of [0,1,2]){if(slots[i]==='None'){chosen[i]=null;continue}if(chosen[i])continue;const c=pick(slots[i],chosen.filter(Boolean),avoid);chosen[i]=c;if(c)avoid.add(c)}
   return chosen;
 }
-function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));for(const k in pcBoard)delete pcBoard[k];renderBoards();renderComboPick()}
+function makeAll(){const avoid=new Set();boards=[0,1,2].map(()=>makeBoard(avoid));if(myBoard)boards=[myBoard,boards[0],boards[1]];for(const k in pcBoard)delete pcBoard[k];renderBoards();renderComboPick()}
 
 /* combine UI */
 function renderPresets(){$('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-i="${i}" aria-pressed="${p.join()===slots.join()}">${p.filter(c=>c!=='None').length===1?short(p[0])+' only (single tone)':p.filter(c=>c!=='None').map(short).join(' + ')}</button>`).join('')}
@@ -332,11 +353,11 @@ function renderBoards(){
   $('#boards').innerHTML=boards.map((b,bi)=>{const sh=shares(b,bi);
     if(!sh.length)return `<article class="board"><h3>Combination ${bi+1}</h3><p class="why">No shades of these looks in the selected catalogues. Add catalogues above or change the looks.</p></article>`;
     const cls=['main','',''];
-    return `<article class="board"><h3>Combination ${bi+1}</h3>
+    return `<article class="board"><h3>${b.mine?'My codes':'Combination '+(bi+1)}</h3>
     <div class="collage" style="${sh.length===1?'grid-template-columns:1fr;grid-template-rows:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span><span class="swap" data-swap="1">Swap</span></button>`).join('')}</div>
     <p class="why">${sh.map(s=>`${short(s.it.cat)} ${s.pc}% for ${ROLE[s.it.cat]}`).join(' · ')}</p>
     <ul class="legend">${sh.map(s=>`<li><b>${esc(s.it.code)}</b><span style="grid-column:auto;align-self:center;font-size:14px">${esc(s.it.name)}</span><label style="display:flex;align-items:center;gap:2px;font-weight:800;color:var(--acc)"><input class="pcin" type="number" inputmode="numeric" min="0" max="100" value="${s.pc}" data-b="${bi}" data-k="${sh.indexOf(s)}" aria-label="Percent for ${esc(s.it.code)}" style="width:64px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 6px;font:inherit;font-size:16px;color:inherit">%</label><span>${esc(sub(s.it))}</span></li>`).join('')}</ul>
-    <div class="acts"><button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button><button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make furniture</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`}).join('');
+    <div class="acts">${b.mine?'':`<button class="ghost" data-act="shuffle" data-b="${bi}">Shuffle</button>`}<button class="ghost" data-act="img" data-b="${bi}">Save image</button><button class="ghost" data-act="photo" data-b="${bi}">Try on my photo</button><button class="ghost" data-act="try" data-b="${bi}">Make furniture</button><button class="ghost" data-act="copy" data-b="${bi}">Copy codes</button><a class="ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(b,bi))}">WhatsApp</a></div></article>`}).join('');
 }
 function shareText(b,bi){return `Laminate combination ${bi+1}:\n`+shares(b,bi).map(s=>`• ${s.pc}% ${s.it.code}${s.it.name?' '+s.it.name:''} (${CATDESC[s.it.cat]}, ${s.it.line})`).join('\n')}
 $('#boards').onchange=e=>{const t=e.target;if(!t.classList.contains('pcin'))return;const bi=+t.dataset.b,k=+t.dataset.k;
@@ -346,7 +367,7 @@ $('#boards').onchange=e=>{const t=e.target;if(!t.classList.contains('pcin'))retu
 $('#boards').onclick=async e=>{
   const st=e.target.closest('.area'),act=e.target.closest('[data-act]');
   if(st){const b=+st.dataset.b,s=+st.dataset.s;
-    if(e.target.dataset.swap){const others=boards[b].filter((x,i)=>i!==s&&x);const avoid=new Set(boards.flat());boards[b][s]=pick(slots[s],others,avoid)||boards[b][s];renderBoards();renderComboPick()}
+    if(e.target.dataset.swap){const others=boards[b].filter((x,i)=>i!==s&&x);const avoid=new Set(boards.flat());boards[b][s]=pick(boards[b].mine?boards[b][s].cat:slots[s],others,avoid)||boards[b][s];renderBoards();renderComboPick()}
     else openShade(boards[b][s]);return}
   if(!act)return;const b=+act.dataset.b;
   if(act.dataset.act==='shuffle'){const avoid=new Set(boards.filter((x,i)=>i!==b).flat());boards[b]=makeBoard(avoid);delete pcBoard[b];renderBoards();renderComboPick()}
@@ -390,9 +411,10 @@ dlg.onclick=e=>{if(e.target===dlg||e.target.closest('.close'))dlg.close()};
 function openShade(it){
   const url=`https://sjhubli-glitch.github.io/Advancelaminatepdf/catalogue/${D.files[it.li]}.pdf#page=${it.pg}`;
   $('#dlgBody').innerHTML=`<button class="close" aria-label="Close">×</button><div class="tile" style="${tileStyle(it)};margin-top:44px"></div><h2>${esc(it.code)}</h2><div><b>${esc(it.name)}</b></div><p class="hint">${esc(sub(it))}</p>${it.fins.length?`<p class="hint"><b>Finishes:</b> ${esc(finList(it))}</p>`:''}
-  <div class="acts" style="padding:10px 0 0"><button class="go" id="useA">Use in combinations</button><button class="ghost" id="simA">Find similar</button><a class="ghost" href="${url}" target="_blank" rel="noopener">Open catalogue page ${it.pg}</a></div>`;
+  <div class="acts" style="padding:10px 0 0"><button class="go" id="useA">Use in combinations</button><button class="ghost" id="addMy">Add to my codes</button><button class="ghost" id="simA">Find similar</button><a class="ghost" href="${url}" target="_blank" rel="noopener">Open catalogue page ${it.pg}</a></div>`;
   openDlg();
   $('#useA').onclick=()=>{anchor=it;if(!slots.includes(it.cat)){slots[0]=it.cat;renderSlots();renderPresets()}dlg.close();show('combine');renderAnchor();makeAll();scrollTo({top:0})};
+  $('#addMy').onclick=()=>{const key=ckey(it);if(!myCodes.includes(key)){if(myCodes.length>=3)myCodes.shift();myCodes.push(key)}store.set('myCodes2',myCodes);renderMyCodes();$('#addMy').textContent='Added ('+myCodes.length+' of 3)'};
   $('#simA').onclick=()=>{dlg.close();show('find');$('#findgrid').hidden=false;$('#pick').hidden=true;$('#whole').hidden=$('#part').hidden=true;mine={f:it.f,h:it.h,self:it};$('#mineSw').className='tile';$('#mineSw').style.cssText=tileStyle(it);$('#mineTxt').textContent='Shades closest to '+it.code;renderMatches()};
 }
 
@@ -451,7 +473,7 @@ function labToCss(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,f=t=>t**3>0
 /* my photo */
 let pmode='quad',pbr=0,pimg=null,PW2=0,PH2=0,pbase=null,pL=null,pLb=null,pregs=[],ptaps=[],porig=false;
 function pItems(){return comboShares().map(s=>s.it)}
-function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">Combination ${i+1}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
+function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?'My codes':'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
   const its=pItems();if(pbr>=its.length)pbr=0;
   $('#pbrush').innerHTML=its.map((it,i)=>`<button class="brush" data-i="${i}" aria-pressed="${i===pbr}"><span class="tile" style="${tileStyle(it)}"></span>${esc(it.code)}<small class="hint" style="margin:0;font-weight:500">${esc(short(it.cat))}</small></button>`).join('');
   $('#modeHelp').textContent=pmode==='quad'?'Tap the 4 corners of one surface: a shutter, bed back, cabinet door or wall panel. It fills with the shade, following the angle of the photo.':'Tap a surface once and similar colour around it fills. Good for odd shapes, but it can spread onto nearby parts, so Tap 4 corners gives cleaner results.';
@@ -515,6 +537,21 @@ $('#psave').onclick=async()=>{if(!pimg)return;const its=pItems(),c=$('#pcv'),W=c
   for(const it of (used.length?used:its)){await drawTile(g,it,x,c.height+20,70,70);g.fillStyle='#1d1713';g.font='700 20px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x,c.height+115);g.fillStyle='#6d6259';g.font='500 15px "Plus Jakarta Sans",sans-serif';g.fillText(short(it.cat),x,c.height+138);x+=Math.max(150,W/3)}
   cv.toBlob(bl=>showImage(bl,'My interior','my-interior.jpg'),'image/jpeg',0.9)};
 
+/* use my codes */
+let myCodes=store.get('myCodes2',[]),myBoard=null;
+const ckey=x=>x.li+'|'+x.code,byKey=key=>ALL.find(x=>ckey(x)===key);
+const normC=s=>String(s).toUpperCase().replace(/[^A-Z0-9]/g,'');
+function findCodes(q){const n=normC(q);if(!n)return[];const ex=[],st=[];for(const x of ALL){const c=normC(x.code),num=normC(x.code.split(' ')[0]),fins=x.fins.map(f=>num+f);if(c===n||num===n||fins.includes(n))ex.push(x);else if(c.startsWith(n)||normC(x.name).includes(n))st.push(x)}return ex.concat(st).slice(0,6)}
+function renderMyCodes(){document.querySelectorAll('.mcl').forEach(el=>el.innerHTML=myCodes.map(byKey).filter(Boolean).map(x=>`<span><i class="tile" style="${tileStyle(x)}"></i>${esc(x.code)} <small class="hint" style="margin:0;font-weight:500">${esc(short(x.cat))}</small><button data-key="${esc(ckey(x))}" aria-label="Remove ${esc(x.code)}">×</button></span>`).join('')||'<span class="hint" style="border:0;background:none;font-weight:500;margin:0">No codes added yet</span>')}
+document.querySelectorAll('.mcin').forEach(inp=>inp.oninput=()=>{const box=inp.closest('.mycodes').querySelector('.sugg');const r=findCodes(inp.value);
+  box.innerHTML=r.map(x=>`<button data-k="${x.k}"><i class="tile" style="${tileStyle(x)}"></i><b>${esc(x.code)}</b> ${esc(x.name)} <small class="hint" style="margin:0">${esc(short(x.cat))} · ${esc(x.line)}</small></button>`).join('')});
+document.querySelectorAll('.sugg').forEach(box=>box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const key=ckey(ALL[+b.dataset.k]);if(!myCodes.includes(key)){if(myCodes.length>=3)myCodes.shift();myCodes.push(key)}store.set('myCodes2',myCodes);box.innerHTML='';box.closest('.mycodes').querySelector('.mcin').value='';renderMyCodes()});
+document.querySelectorAll('.mcl').forEach(el=>el.onclick=e=>{const b=e.target.closest('button');if(!b)return;myCodes=myCodes.filter(k=>k!==b.dataset.key);store.set('myCodes2',myCodes);renderMyCodes()});
+document.querySelectorAll('.mcclr').forEach(b=>b.onclick=()=>{myCodes=[];store.set('myCodes2',myCodes);myBoard=null;renderMyCodes();makeAll()});
+document.querySelectorAll('.mcgo').forEach(b=>b.onclick=()=>{const its=myCodes.map(byKey).filter(Boolean);if(!its.length){b.textContent='Add a code first';setTimeout(()=>b.textContent='Use these codes',1500);return}
+  myBoard=its.slice(0,3);myBoard.mine=true;delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,2)];curCombo=0;renderBoards();renderComboPick();
+  if(!$('#v-combine').hidden)document.querySelector('.board').scrollIntoView({behavior:'smooth'})});
+
 /* furniture designer */
 const PANELONLY=['Flute','Louvers'];let fSurf={};
 function allowedFor(g){const sh=comboShares(),all=sh.map((_,k)=>k),ok=all.filter(k=>fSurf[g]==='panel'||!PANELONLY.includes(sh[k].it.cat));return ok.length?ok:all}
@@ -530,14 +567,14 @@ const FGLASS=[['auto','Auto'],['none','No glass'],['frosted','Frosted'],['tinted
 const FPROF=[['black','Black'],['gold','Gold'],['silver','Silver']];
 const PCOL={black:'#202224',gold:'#b8913a',silver:'#b7bbc0'};
 // [width, height] in ft, from common Indian sizes
-const FDEF={wardrobe:[7,7],sliding:[7,8],wloft:[7,10],cot:[6,4],dresser:[3,7],study:[4.5,7],tv:[7,7],crockery:[4,7],shoe:[3.5,3.5],book:[3,7],mandir:[3,6],panel:[10,9],kbase:[10,2.9],kwall:[10,2.5],ktall:[2,7],bedset:[0,0],livset:[0,0],kitset:[10,0]};
-const FNOTE={wardrobe:'Usual size 7–8 ft high and about 2 ft deep.',sliding:'Sliding panels on a top track, usually 2 or 3 panels.',wloft:'Loft above a 7 ft wardrobe, up to the ceiling.',cot:'Side tables of 1.5 ft are added on both sides.',dresser:'Mirror panel with a drawer unit below.',study:'Desk about 2.5 ft high with a drawer unit and a wall cabinet above.',tv:'Wall panel with a low console of about 1.3 ft.',crockery:'Base cabinet, open serving counter, and glass display above.',shoe:'Flap doors, about 3–4 ft high.',book:'Open shelves above, closed cabinet below.',mandir:'Arch opening with a base cabinet for puja items.',panel:'Full wall cladding, width and height of the wall.',kbase:'Counter height about 2.9 ft (34–36 in).',kwall:'Wall cabinets usually 2–3 ft high.',ktall:'Full-height pantry or fridge unit.',bedset:'Wardrobe 7 × 7 ft, cot 6 ft with side tables, TV unit 6 × 7 ft.',livset:'TV unit 7 × 7 ft, crockery unit 4 × 7 ft, shoe rack 3.5 × 3.5 ft.',kitset:'Wall unit 2.5 ft and base unit 2.9 ft with wall tiles between, plus a tall unit.'};
-const GNAME={WF:'Feature wall (flute)',WL:'Feature strip (louvers)',WS:'Wall panel',WO:'Wall panel',WC:'Centre wall panel',P:'Back / wall panel',O:'Shutters',C:'Centre shutters',S:'Shutters',F:'Frame & skirting',L:'Loft',D:'Drawers',dA:'Diagonal halves',dB:'Other diagonal halves',bT:'Top band',bB:'Lower part',A0:'Alternate shutters',A1:'Other shutters',BB:'Bed box',ST:'Side tables',P:'Back / wall panel',T:'Tops & shelves'};
+const FDEF={wardrobe:[7,7],sliding:[7,8],wloft:[7,10],cot:[6,8],dresser:[3,7],study:[4.5,7],tv:[7,7],crockery:[4,7],shoe:[3.5,3.5],book:[3,7],mandir:[3,6],panel:[10,9],kbase:[10,2.9],kwall:[10,2.5],ktall:[2,7],bedset:[0,0],livset:[0,0],kitset:[10,0]};
+const FNOTE={wardrobe:'Usual size 7–8 ft high and about 2 ft deep.',sliding:'Sliding panels on a top track, usually 2 or 3 panels.',wloft:'Loft above a 7 ft wardrobe, up to the ceiling.',cot:'Backrest behind the bed and a wall panel from floor to the height you give, with 1.5 ft side tables. The wall panel takes the flute shade when the combination has one.',dresser:'Mirror panel with a drawer unit below.',study:'Desk about 2.5 ft high with a drawer unit and a wall cabinet above.',tv:'Wall panel with a low console of about 1.3 ft.',crockery:'Base cabinet, open serving counter, and glass display above.',shoe:'Flap doors, about 3–4 ft high.',book:'Open shelves above, closed cabinet below.',mandir:'Arch opening with a base cabinet for puja items.',panel:'Full wall cladding, width and height of the wall.',kbase:'Counter height about 2.9 ft (34–36 in).',kwall:'Wall cabinets usually 2–3 ft high.',ktall:'Full-height pantry or fridge unit.',bedset:'Wardrobe 7 × 7 ft, cot 6 ft with side tables, TV unit 6 × 7 ft.',livset:'TV unit 7 × 7 ft, crockery unit 4 × 7 ft, shoe rack 3.5 × 3.5 ft.',kitset:'Wall unit 2.5 ft and base unit 2.9 ft with wall tiles between, plus a tall unit.'};
+const GNAME={WP:'Wall panel behind bed',WB:'Backrest',WF:'Feature wall (flute)',WL:'Feature strip (louvers)',WS:'Wall panel',WO:'Wall panel',WC:'Centre wall panel',P:'Back / wall panel',O:'Shutters',C:'Centre shutters',S:'Shutters',F:'Frame & skirting',L:'Loft',D:'Drawers',dA:'Diagonal halves',dB:'Other diagonal halves',bT:'Top band',bB:'Lower part',A0:'Alternate shutters',A1:'Other shutters',BB:'Bed box',ST:'Side tables',P:'Back / wall panel',T:'Tops & shelves'};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const fv=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
 const handleType=()=>fhand!=='auto'?fhand:({handleless:'gprofile',traditional:'knob',shaker:'knob',fluted:'long',single:'bar'}[fstyle]||'bar');
 function comboShares(){const b=boards[curCombo]||[];return shares(b,curCombo)}
-function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">Combination ${i+1}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
+function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?'My codes':'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
 $('#comboPick').onchange=e=>{curCombo=+e.target.value;wauto()};
 const chips=(arr,cur,attr)=>arr.map(([k,n])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
 function renderFChips(){
@@ -546,7 +583,7 @@ function renderFChips(){
   const t=ftype,set=['bedset','livset'].includes(t);$('#lhBox').hidden=t!=='wloft';$('#fnB').hidden=!['wardrobe','sliding','wloft','kbase','kwall','kitset','panel'].includes(t);
   $('#fwB').hidden=set;$('#fhB').hidden=set||t==='kitset';
   $('#fwL').textContent=t==='cot'?'Bed width (ft)':['kbase','kwall','kitset'].includes(t)?'Kitchen length (ft)':t==='panel'?'Wall width (ft)':'Width (ft)';
-  $('#fhL').textContent=t==='cot'?'Headboard height (ft)':t==='panel'?'Wall height (ft)':'Height (ft)';
+  $('#fhL').textContent=t==='cot'?'Wall panel height (ft)':t==='panel'?'Wall height (ft)':'Height (ft)';
   $('#fnote').textContent=FNOTE[t]||'';
 }
 $('#ftype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ftype=b.dataset.t;store.set('ftype2',ftype);const d=FDEF[ftype];if(d[0])$('#ww').value=d[0];if(d[1])$('#wh').value=d[1];$('#wn').value='';wauto()};
@@ -665,8 +702,9 @@ function genKTall(out,ox,oy,W,H){
   const n=W>=3?2:1,sw=(W-2*b)/n,h1=(H-b-0.35)*0.36;for(let i=0;i<n;i++){door(out,ox+b+i*sw,oy+b,sw,h1,i,n,'wall',null,'u');door(out,ox+b+i*sw,oy+b+h1,sw,H-b-0.35-h1,i,n,'tall',null,'l')}
 }
 function genCot(out,ox,oy,W,H){
-  const st=1.5,x0=ox+st,base=1.3;
-  const k=3,sw=W/k;SURF='panel';for(let i=0;i<k;i++)door(out,x0+i*sw,oy,sw,H-base,i,k,null);SURF='unit';
+  const st=1.5,x0=ox+st,base=1.3,TW=W+2*st,bk=2.4;
+  const k=Math.max(3,Math.round(TW/1.2)),sw=TW/k;for(let i=0;i<k;i++)out.push(lam(R(ox+i*sw,oy,sw,H),'WP'));
+  const by=oy+H-base-bk,ck=3,cw=(W+0.2)/ck;for(let i=0;i<ck;i++)out.push(lam(R(x0-0.1+i*cw,by,cw,bk),'WB',{raised:fstyle==='traditional',shaker:fstyle==='shaker'}));
   out.push(lam(R(x0,oy+H-base,W,base),fstyle==='single'?'S':'BB',deco()));
   out.push(solid(R(x0+0.12,oy+H-base-0.7,W-0.24,0.7),'#f4f1ec',{mat:1}));
   out.push(solid(R(x0+0.5,oy+H-base-1.15,W/2-0.8,0.5),'#ffffff',{mat:1}),solid(R(x0+W/2+0.3,oy+H-base-1.15,W/2-0.8,0.5),'#ffffff',{mat:1}));
@@ -690,7 +728,7 @@ function build(){
   else if(T==='kwall')genKWall(out,0,0,W,H,n);
   else if(T==='ktall')genKTall(out,0,0,W,H);
   else if(T==='cot'){genCot(out,0,0,W,H);W=W+3}
-  else if(T==='bedset'){genWardrobe(out,0,0,7,7,0,4);genCot(out,8.5,3,6,4);genTV(out,19,0,6,7);W=25;H=7}
+  else if(T==='bedset'){genWardrobe(out,0,0,7,7,0,4);genCot(out,8.5,0,6,7);genTV(out,19,0,6,7);W=25;H=7}
   else if(T==='livset'){genTV(out,0,0,7,7);genCrockery(out,8.5,0,4,7);genShoe(out,14,3.5,3.5,3.5);W=17.5;H=7}
   else if(T==='kitset'){const nn=Math.max(2,Math.round((W-2)/2));genKWall(out,0,0,W-2,2.5,nn);out.push(solid(R(0,2.5,W-2,2),'#e6e1d8',{tiles:1}));genKBase(out,0,4.5,W-2,2.9,nn);genKTall(out,W-2,0,2,7.4);H=7.4}
   if(fstyle==='single')for(const it of out)if(it.k==='lam'&&it.surf!=='panel')it.grp='S';
@@ -713,7 +751,7 @@ function wauto(){if(!D)return;shutterOpts();renderFChips();fitems=build();fArea=
   fSurf={};for(const it of fitems)if(it.k==='lam')fSurf[it.grp]=it.surf;
   const order=[...gs].sort((a,b)=>(fSurf[a]==='panel'?0:1)-(fSurf[b]==='panel'?0:1)||fArea[b]-fArea[a]);
   for(const g of order){const ok=allowedFor(g);let cand=ok;
-    if(fSurf[g]==='panel'){const force=g==='WF'?'Flute':g==='WL'?'Louvers':null;const po=ok.filter(k=>PANELONLY.includes(sh[k].it.cat)&&(force?sh[k].it.cat===force:need[k]>=fArea[g]*0.5));if(po.length)cand=po}
+    if(fSurf[g]==='panel'){const force=g==='WF'?'Flute':g==='WL'?'Louvers':g==='WP'&&(ftype==='cot'||ftype==='bedset')?'Flute':null;const po=ok.filter(k=>PANELONLY.includes(sh[k].it.cat)&&(force?sh[k].it.cat===force:need[k]>=fArea[g]*0.5));if(po.length)cand=po}
     let best=cand[0];for(const k of cand)if(need[k]>need[best]+1e-9)best=k;fassign[g]=best;need[best]-=fArea[g]}
   wdraw()}
 $('#wauto').onclick=wauto;
@@ -793,7 +831,7 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   D=j;N=j.n;
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
-  renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
+  renderMyCodes();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
   const h=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(h))show(h);
   addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(v))show(v)});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
