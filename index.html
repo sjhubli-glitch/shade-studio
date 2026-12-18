@@ -177,6 +177,12 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <section class="view" id="v-interior" hidden>
 <div class="wd">
 <div>
+<div class="mycodes" id="dbox"><h4>Describe your design</h4><p class="hint" style="margin:0">Type or say it, for example sizes of the wall, wardrobe, door and loft, how many colours, which part gets which colour, and the catalogue.</p>
+<textarea id="dtext" rows="3" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;font-size:16px;font-family:inherit;color:inherit" placeholder="Make wardrobe 7x7 with loft 3x10 above, there is a door 3x7, wall 10x10. 2 colours, one for frame and one for wardrobe doors, paint colour for loft. Use only 1 mm laminate."></textarea>
+<div class="row"><button class="ghost" id="dmic">Speak</button><button class="go" id="dgo">Make it</button><button class="ghost" id="dagain">Try other shades</button></div>
+<p class="hint" id="dmicHint" hidden>To speak, tap the mic on your phone keyboard inside the box.</p>
+<div class="bar" id="dex" style="margin-top:8px"><button class="chip" data-t="Wardrobe 7x7 with loft 3x10, door 3x7, wall 10x10, 2 colours: walnut wardrobe doors and white frame, paint colour for loft, only 1 mm">Wardrobe + door + loft</button><button class="chip" data-t="Wardrobe 8x8, white doors, oak frame, glossy">8 × 8 wardrobe, white + oak</button><button class="chip" data-t="Wardrobe 6x7 with loft, single colour grey">Single colour 6 ft</button></div>
+<p class="hint" id="dsum"></p></div>
 <label for="comboPick">Combination</label>
 <select id="comboPick"></select>
 <div class="mycodes" id="mc2"><h4>Use my codes</h4><p class="hint" style="margin:0">Already chosen your Advance shades? Type 1 to 3 codes and the boards, furniture and photo use exactly these.</p>
@@ -353,7 +359,7 @@ function renderBoards(){
   $('#boards').innerHTML=boards.map((b,bi)=>{const sh=shares(b,bi);
     if(!sh.length)return `<article class="board"><h3>Combination ${bi+1}</h3><p class="why">No shades of these looks in the selected catalogues. Add catalogues above or change the looks.</p></article>`;
     const cls=['main','',''];
-    return `<article class="board"><h3>${b.mine?'My codes':'Combination '+(bi+1)}</h3>
+    return `<article class="board"><h3>${b.mine?(b.title||'My codes'):'Combination '+(bi+1)}</h3>
     <div class="collage" style="${sh.length===1?'grid-template-columns:1fr;grid-template-rows:1fr':sh.length===2?`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc)}fr`:`grid-template-columns:${Math.max(1,sh[0].pc)}fr ${Math.max(1,sh[1].pc+sh[2].pc)}fr;grid-template-rows:${Math.max(1,sh[1].pc)}fr ${Math.max(1,sh[2].pc)}fr`}">${sh.map((s,k)=>`<button class="area tile ${sh.length===2&&k===0||sh.length===3&&k===0?'main':''}" style="${tileStyle(s.it)};${sh.length===2?'grid-row:1/3':''}" data-b="${bi}" data-s="${s.slot}" aria-label="Details for ${esc(s.it.code)}"><span class="pc">${s.pc}%</span><span class="swap" data-swap="1">Swap</span></button>`).join('')}</div>
     <p class="why">${sh.map(s=>`${short(s.it.cat)} ${s.pc}% for ${ROLE[s.it.cat]}`).join(' · ')}</p>
     <ul class="legend">${sh.map(s=>`<li><b>${esc(s.it.code)}</b><span style="grid-column:auto;align-self:center;font-size:14px">${esc(s.it.name)}</span><label style="display:flex;align-items:center;gap:2px;font-weight:800;color:var(--acc)"><input class="pcin" type="number" inputmode="numeric" min="0" max="100" value="${s.pc}" data-b="${bi}" data-k="${sh.indexOf(s)}" aria-label="Percent for ${esc(s.it.code)}" style="width:64px;min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 6px;font:inherit;font-size:16px;color:inherit">%</label><span>${esc(sub(s.it))}</span></li>`).join('')}</ul>
@@ -473,7 +479,7 @@ function labToCss(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,f=t=>t**3>0
 /* my photo */
 let pmode='quad',pbr=0,pimg=null,PW2=0,PH2=0,pbase=null,pL=null,pLb=null,pregs=[],ptaps=[],porig=false;
 function pItems(){return comboShares().map(s=>s.it)}
-function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?'My codes':'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
+function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)).join(' + ')}</option>`).join('');$('#photoCombo').value=curCombo;
   const its=pItems();if(pbr>=its.length)pbr=0;
   $('#pbrush').innerHTML=its.map((it,i)=>`<button class="brush" data-i="${i}" aria-pressed="${i===pbr}"><span class="tile" style="${tileStyle(it)}"></span>${esc(it.code)}<small class="hint" style="margin:0;font-weight:500">${esc(short(it.cat))}</small></button>`).join('');
   $('#modeHelp').textContent=pmode==='quad'?'Tap the 4 corners of one surface: a shutter, bed back, cabinet door or wall panel. It fills with the shade, following the angle of the photo.':'Tap a surface once and similar colour around it fills. Good for odd shapes, but it can spread onto nearby parts, so Tap 4 corners gives cleaner results.';
@@ -552,6 +558,96 @@ document.querySelectorAll('.mcgo').forEach(b=>b.onclick=()=>{const its=myCodes.m
   myBoard=its.slice(0,3);myBoard.mine=true;delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,2)];curCombo=0;renderBoards();renderComboPick();
   if(!$('#v-combine').hidden)document.querySelector('.board').scrollIntoView({behavior:'smooth'})});
 
+/* describe your design: understand a typed or spoken request */
+let cust=null,custRoles=null;
+const COLW={white:[95,0,2],'off white':[92,0,6],ivory:[91,1,11],cream:[89,2,15],beige:[78,4,16],sand:[74,4,18],grey:[60,0,0],gray:[60,0,0],'light grey':[75,0,0],'dark grey':[38,0,0],charcoal:[32,0,0],black:[18,0,0],brown:[40,12,22],walnut:[35,12,18],oak:[66,8,26],teak:[50,15,32],wenge:[25,6,8],blue:[45,0,-30],navy:[25,3,-25],green:[50,-25,15],sage:[66,-10,9],olive:[50,-8,25],pink:[75,20,5],red:[45,50,30],maroon:[30,30,12],yellow:[85,0,60],orange:[65,35,55],gold:[70,5,45],copper:[55,25,35],silver:[75,0,-2],
+  safed:[95,0,2],kala:[18,0,0],bhura:[40,12,22],neela:[45,0,-30],hara:[50,-25,15],lal:[45,50,30],peela:[85,0,60]};
+const LOOKW={wood:'Wooden',wooden:'Wooden',lakdi:'Wooden',walnut:'Wooden',oak:'Wooden',teak:'Wooden',wenge:'Wooden',marble:'Stone',stone:'Stone',granite:'Stone',plain:'Matt Plain',solid:'Matt Plain',matt:'Matt Plain',matte:'Matt Plain',paint:'Matt Plain',glossy:'Glossy Plain',gloss:'Glossy Plain',shiny:'Glossy Plain',acrylic:'Glossy Plain',flute:'Flute',fluted:'Flute',fabric:'Decorative'};
+const LINEW=[[/\b1\s*mm\b|\bone mm\b/,'1mm Laminate'],[/0\.8\s*mm|\bomega\b/,'Omega 0.8mm'],[/\bacrylic\b|\bpu\b/,'Acrylic & PU Laminate'],[/\bspc\b/,'SPC Laminate'],[/\bspf\b/,'SPF Laminate'],[/\busa\b/,'USA Collection'],[/\b(x|e)clusive\b/,'Xclusive Designs'],[/\bnexa\b/,'Nexa Laminate']];
+const PARTW={wardrobe:/wardrobe|almari|almirah|cupboard|wadrobe|wardrob/,door:/\bdoors?\b|darwaza|darwaja|entrance/,loft:/\bloft|locked|lofting|attic|lift\b/,wall:/\bwall|deewar|diwar|room/,tv:/\btv\b|television/,kitchen:/kitchen|modular/,cot:/\bcot\b|\bbed\b|palang/};
+function parseDesign(raw){
+  let t=' '+raw.toLowerCase().replace(/[×*]/g,'x').replace(/(\d)\s*(?:by|into|bai)\s*(\d)/g,'$1x$2').replace(/(\d)\s*(feet|foot|ft|')/g,'$1')+' ';
+  const dims=[...t.matchAll(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/g)].map(m=>({a:+m[1],b:+m[2],i:m.index,e:m.index+m[0].length}));
+  const kw=[];for(const [k,re] of Object.entries(PARTW)){const g=new RegExp(re.source,'g');for(const m of t.matchAll(g))kw.push({k,i:m.index})}
+  const spec={wall:null,wardrobe:null,door:null,loft:null,other:null};
+  for(const d of dims){let best=null,bd=1e9;for(const w of kw){const dist=w.i<d.i?d.i-w.i:w.i-d.e;const pen=w.i<d.i?0:8;if(dist+pen<bd&&dist<40){bd=dist+pen;best=w.k}}
+    if(!best)best=spec.wardrobe?'wall':'wardrobe';if(best==='wardrobe'&&spec.wardrobe)best=spec.wall?'other':'wall';
+    if(spec[best]&&best!=='other')continue;spec[best]=[d.a,d.b]}
+  const has=k=>kw.some(w=>w.k===k);
+  if(!spec.loft&&has('loft'))spec.loft='auto';if(!spec.door&&/\bthere is a door|with a door|door\b/.test(t)&&has('door'))spec.door='auto';
+  const nm=t.match(/(\d|one|two|three|ek|do|teen)\s*(?:colou?rs?|shades?|rang)/);const NW={one:1,two:2,three:3,ek:1,do:2,teen:3};
+  const ncol=nm?(+nm[1]||NW[nm[1]]):null;
+  const lines=LINEW.filter(([re])=>re.test(t)).map(x=>x[1]);
+  const words=t.split(/[^a-z0-9.]+/);
+  const roleAt={frame:/^frames?$|^border$|^carcass$|^body$/,doors:/^doors?$|^shutters?$|^darwaze$/,loft:/^loft$|^locked$|^lofting$/};
+  const roles={};
+  const roleIdx=words.map((w,k)=>Object.values(roleAt).some(re=>re.test(w))?k:-1).filter(k=>k>=0);
+  const nearerOther=(i,j)=>roleIdx.some(k=>k!==i&&(Math.abs(k-j)<Math.abs(i-j)||(Math.abs(k-j)===Math.abs(i-j)&&k>j)));
+  const colAt=(i)=>{let best=null,bd=9;for(let j=Math.max(0,i-3);j<=Math.min(words.length-1,i+4);j++){if(j===i)continue;const two=words[j]+' '+(words[j+1]||'');const c=COLW[two]?two:COLW[words[j]]?words[j]:null;if(!c)continue;
+      if(words.slice(Math.min(i,j)+1,Math.max(i,j)).some(x=>/^(and|with|,)$/.test(x)||Object.values(roleAt).some(re=>re.test(x))))continue;if(nearerOther(i,j))continue;const dd=j<i?i-j:(j-i)+0.5;if(dd<bd){bd=dd;best=c}}return best};
+  const lookAt=(i)=>{for(const j of [i-1,i-2,i+1,i+2,i-3]){const w=words[j];if(!w)continue;if(words.slice(Math.min(i,j)+1,Math.max(i,j)).some(x=>/^(and|with)$/.test(x)))continue;if(nearerOther(i,j))continue;if(LOOKW[w])return LOOKW[w]}return null};
+  words.forEach((w,i)=>{for(const [r,re] of Object.entries(roleAt)){if(!re.test(w))continue;
+    if(r==='doors'&&w==='door'&&!/^(wardrobe|almari|almirah|cupboard)/.test(words[i-1]||''))continue;
+    if(r==='doors'&&/^(room|main|entrance|entry|bedroom)$/.test(words[i-1]||''))continue;
+    const col=colAt(i),look=lookAt(i);roles[r]=Object.assign(roles[r]||{},{on:true},col?{col}:{},look?{look}:{})}});
+  const gcol=words.map((w,i)=>COLW[w+' '+(words[i+1]||'')]?w+' '+words[i+1]:COLW[w]?w:null).find(Boolean),glook=words.map(w=>LOOKW[w]).find(Boolean);
+  roles._g={col:gcol,look:glook};
+  if(/paint/.test(t)&&roles.loft)roles.loft.paint=true;
+  return {spec,ncol,lines,roles,text:raw};
+}
+function pickFor(role,used,lines){let want=custRoles?.[role]||{};if(role==='doors'&&custRoles?._g&&custRoles._g.look&&!want.look&&want.col&&!Object.entries(custRoles).some(([k,v])=>k!=='doors'&&k!=='_g'&&v&&v.look===custRoles._g.look))want=Object.assign({},want,{look:custRoles._g.look});
+  if(role==='doors'&&!want.col&&!want.look&&custRoles?._g){const g=custRoles._g;const taken=Object.entries(custRoles).some(([k,v])=>k!=='doors'&&k!=='_g'&&v&&v.col===g.col);want={col:taken?null:g.col,look:g.look==='Matt Plain'&&custRoles.loft?.paint?null:g.look}}const pool0=ALL.filter(x=>(!lines.length||lines.includes(x.line))&&!['Flute','Louvers'].includes(x.cat));
+  let cat=want.look||(want.col?(['walnut','oak','teak','wenge','brown','bhura'].includes(want.col)?'Wooden':'Matt Plain'):role==='doors'?'Wooden':'Matt Plain');
+  let pool=pool0.filter(x=>x.cat===cat);if(!pool.length)pool=pool0;if(!pool.length)return null;
+  const tgt=want.col?COLW[want.col]:null;
+  const sc=x=>{let s=Math.random()*10;if(tgt)s+=Math.hypot(x.f[0]-tgt[0],x.f[1]-tgt[1],x.f[2]-tgt[2])*2;for(const u of used){if(dE(x,u)<14)s+=60;s+=Math.abs(x.f[0]-u.f[0])<12?20:0}
+    if(role==='loft'&&!tgt)s+=Math.max(0,70-x.f[0])*0.6+chroma(x)*0.6;if(role==='frame'&&!tgt)s+=chroma(x)*0.9;if(role==='loft'&&custRoles?.loft?.paint&&/metal|shimmer|sparkle|foil|glitter|mirror|glimmer/i.test(x.name+' '+x.fins.join(' ')))s+=40;return s};
+  pool=pool.slice().sort(()=>Math.random()-.5).slice(0,400).map(x=>[sc(x),x]).sort((a,b)=>a[0]-b[0]).slice(0,4);return pool[Math.floor(Math.random()*pool.length)][1]}
+function runDescribe(){
+  const txt=$('#dtext').value.trim();if(!txt){$('#dsum').textContent='Type or say what you want first.';return}
+  const P=parseDesign(txt),S=P.spec;
+  const ww=S.wardrobe||[7,7],wd={w:Math.max(ww[0],ww[1])>9?Math.min(ww[0],ww[1]):ww[0],h:ww[1]};if(wd.h<wd.w&&wd.w>8){const t=wd.w;wd.w=wd.h;wd.h=t}
+  const door=S.door==='auto'?{w:3,h:7}:S.door?{w:Math.min(...S.door),h:Math.max(...S.door)}:null;
+  let wall=S.wall?{w:S.wall[0],h:S.wall[1]}:null;
+  const used=wd.w+(door?door.w+0.5:0);
+  let loft=null;if(S.loft){if(S.loft==='auto')loft={h:null,w:null};else loft={h:Math.min(...S.loft),w:Math.max(...S.loft)}}
+  if(!wall)wall={w:Math.max(used,loft&&loft.w||0),h:Math.max(wd.h,door?door.h:0)+(loft?(loft.h||2.5):0)};
+  if(loft){if(!loft.h)loft.h=Math.max(1.5,wall.h-Math.max(wd.h,door?door.h:0));if(!loft.w)loft.w=wall.w;loft.w=Math.min(loft.w,wall.w);loft.h=Math.min(loft.h,wall.h-2)}
+  cust={wall,wd,door,loft};
+  const roles=P.roles;if(!roles.doors)roles.doors={on:true};
+  let n=P.ncol||(roles.frame?2:1);
+  if(n===1){for(const r of ['frame','loft'])if(roles[r])roles[r]={on:roles[r].on}}
+  const loftOwn=loft&&(n>=3||(roles.loft&&(roles.loft.col||roles.loft.look||roles.loft.paint)));
+  const order=['doors'];if(n>=2&&(roles.frame||!loftOwn))order.push('frame');if(loftOwn)order.push('loft');
+  custRoles=roles;const lines=P.lines;
+  const picked=[],map={};
+  for(const r of order){const x=pickFor(r,picked,lines);if(!x)continue;let k=picked.indexOf(x);if(k<0){picked.push(x);k=picked.length-1}map[r]=k}
+  if(!picked.length){$('#dsum').textContent='No shades found in that catalogue.';return}
+  if(map.frame==null)map.frame=n>=2&&picked[1]?1:0;if(map.loft==null)map.loft=n>=2?map.frame:map.doors;
+  custRoles=Object.assign(roles,{map,mapIt:{doors:picked[map.doors],frame:picked[map.frame],loft:picked[map.loft]}});
+  myBoard=picked.slice(0,3);myBoard.mine=true;myBoard.title='Your description';delete pcBoard[0];boards=[myBoard,...boards.filter(x=>!x.mine).slice(0,2)];curCombo=0;
+  ftype='custom';renderBoards();
+  const nm=r=>{const x=picked[map[r]];return x?`${x.code}${x.name?' '+x.name:''}`:''};
+  $('#dsum').innerHTML=`<b>Understood:</b> wall ${fmt(wall.w)} × ${fmt(wall.h)} ft, wardrobe ${fmt(wd.w)} × ${fmt(wd.h)} ft${door?`, door ${fmt(door.w)} × ${fmt(door.h)} ft`:''}${loft?`, loft ${fmt(loft.h)} ft high across ${fmt(loft.w)} ft`:''}${lines.length?`, only ${esc(lines.join(', '))}`:''}.<br>Wardrobe doors: ${esc(nm('doors'))}${order.includes('frame')?` · Frame: ${esc(nm('frame'))}`:''}${loft?` · Loft: ${esc(nm('loft'))}${roles.loft&&roles.loft.paint?' (plain, paint-like)':''}`:''}`;
+  renderComboPick();
+}
+function genCustom(out){const {wall,wd,door,loft}=cust,WH=wall.h;
+  out.push(solid(R(0,0,wall.w,WH),'#efe9e1',{wall:1}));
+  const n=Math.max(2,Math.round(wd.w/1.5));genWardrobe(out,0,WH-wd.h,wd.w,wd.h,0,n);
+  if(door){const dx=wd.w+0.5;out.push(solid(R(dx-0.15,WH-door.h-0.15,door.w+0.3,door.h+0.15),'#5b4636',{arch:1}),solid(R(dx,WH-door.h,door.w,door.h),'#9a7b5f',{doorleaf:1}))}
+  if(loft){const lw=loft.w,lh=loft.h,ly=Math.max(0,WH-Math.max(wd.h,door?door.h+0.15:0)-lh),b=0.12,ln=Math.max(2,Math.round(lw/1.5)),sw=(lw-2*b)/ln;
+    out.push(lam(R(0,ly,b,lh),'F'),lam(R(lw-b,ly,b,lh),'F'),lam(R(b,ly,lw-2*b,b),'F'),lam(R(b,ly+lh-b,lw-2*b,b),'F'));
+    for(let i=0;i<ln;i++){out.push(lam(R(b+i*sw,ly+b,sw,lh-2*b),'L',deco()));out.push({k:'h',x:b+i*sw,y:ly+b,w:sw,h:lh-2*b,i,n:ln,t:'loft'})}}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function setupDescribe(){
+  $('#dgo').onclick=runDescribe;$('#dagain').onclick=()=>{if($('#dtext').value.trim())runDescribe()};
+  document.querySelectorAll('#dex button').forEach(b=>b.onclick=()=>{$('#dtext').value=b.dataset.t;runDescribe()});
+  const mic=$('#dmic');let rec=null;
+  if(!SR){mic.hidden=true;$('#dmicHint').hidden=false;return}
+  mic.onclick=()=>{try{if(rec){rec.stop();return}rec=new SR();rec.lang='en-IN';rec.interimResults=true;rec.continuous=false;mic.textContent='Listening… tap to stop';
+    rec.onresult=e=>{$('#dtext').value=[...e.results].map(r=>r[0].transcript).join(' ')};rec.onend=()=>{rec=null;mic.textContent='Speak';if($('#dtext').value.trim())runDescribe()};rec.onerror=()=>{rec=null;mic.hidden=true;$('#dmicHint').hidden=false};rec.start()}catch(_){mic.hidden=true;$('#dmicHint').hidden=false}}}
+
 /* furniture designer */
 const PANELONLY=['Flute','Louvers'];let fSurf={};
 function allowedFor(g){const sh=comboShares(),all=sh.map((_,k)=>k),ok=all.filter(k=>fSurf[g]==='panel'||!PANELONLY.includes(sh[k].it.cat));return ok.length?ok:all}
@@ -574,17 +670,17 @@ const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
 const fv=(id,d)=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:d};
 const handleType=()=>fhand!=='auto'?fhand:({handleless:'gprofile',traditional:'knob',shaker:'knob',fluted:'long',single:'bar'}[fstyle]||'bar');
 function comboShares(){const b=boards[curCombo]||[];return shares(b,curCombo)}
-function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?'My codes':'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
+function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').hidden)renderPhotoUI();$('#comboPick').innerHTML=boards.map((b,i)=>`<option value="${i}">${b.mine?(b.title||'My codes'):'Combination '+(i+1)}: ${shares(b,i).map(s=>esc(s.it.code)+' '+s.pc+'%').join(' + ')}</option>`).join('');$('#comboPick').value=curCombo;wauto()}
 $('#comboPick').onchange=e=>{curCombo=+e.target.value;wauto()};
 const chips=(arr,cur,attr)=>arr.map(([k,n])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
 function renderFChips(){
   $('#ftype').innerHTML=FGROUPS.map(([g,l])=>`<div class="fg"><span>${g}</span><div class="bar">${chips(l,ftype,'t')}</div></div>`).join('');
   $('#fstyle').innerHTML=chips(FSTYLES,fstyle,'s');$('#fhand').innerHTML=chips(FHAND,fhand,'h');$('#fglass').innerHTML=chips(FGLASS,fglass,'g');$('#fprof').innerHTML=chips(FPROF,fprof,'p');
-  const t=ftype,set=['bedset','livset'].includes(t);$('#lhBox').hidden=t!=='wloft';$('#fnB').hidden=!['wardrobe','sliding','wloft','kbase','kwall','kitset','panel'].includes(t);
+  const t=ftype,set=['bedset','livset','custom'].includes(t);$('#lhBox').hidden=t!=='wloft';$('#fnB').hidden=!['wardrobe','sliding','wloft','kbase','kwall','kitset','panel'].includes(t);
   $('#fwB').hidden=set;$('#fhB').hidden=set||t==='kitset';
   $('#fwL').textContent=t==='cot'?'Bed width (ft)':['kbase','kwall','kitset'].includes(t)?'Kitchen length (ft)':t==='panel'?'Wall width (ft)':'Width (ft)';
   $('#fhL').textContent=t==='cot'?'Wall panel height (ft)':t==='panel'?'Wall height (ft)':'Height (ft)';
-  $('#fnote').textContent=FNOTE[t]||'';
+  $('#fnote').textContent=t==='custom'?'Made from your description. Pick a furniture type above to go back.':FNOTE[t]||'';if(t==='custom'){$('#fnB').hidden=true;$('#lhBox').hidden=true}
 }
 $('#ftype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ftype=b.dataset.t;store.set('ftype2',ftype);const d=FDEF[ftype];if(d[0])$('#ww').value=d[0];if(d[1])$('#wh').value=d[1];$('#wn').value='';wauto()};
 for(const [id,key,st] of [['#fstyle','s','fstyle2'],['#fhand','h','fhand'],['#fglass','g','fglass'],['#fprof','p','fprof']])
@@ -730,6 +826,7 @@ function build(){
   else if(T==='cot'){genCot(out,0,0,W,H);W=W+3}
   else if(T==='bedset'){genWardrobe(out,0,0,7,7,0,4);genCot(out,8.5,0,6,7);genTV(out,19,0,6,7);W=25;H=7}
   else if(T==='livset'){genTV(out,0,0,7,7);genCrockery(out,8.5,0,4,7);genShoe(out,14,3.5,3.5,3.5);W=17.5;H=7}
+  else if(T==='custom'&&cust){genCustom(out);W=cust.wall.w;H=cust.wall.h}
   else if(T==='kitset'){const nn=Math.max(2,Math.round((W-2)/2));genKWall(out,0,0,W-2,2.5,nn);out.push(solid(R(0,2.5,W-2,2),'#e6e1d8',{tiles:1}));genKBase(out,0,4.5,W-2,2.9,nn);genKTall(out,W-2,0,2,7.4);H=7.4}
   if(fstyle==='single')for(const it of out)if(it.k==='lam'&&it.surf!=='panel')it.grp='S';
   const cats=comboShares().map(s=>s.it.cat),wantF=cats.includes('Flute'),wantL=cats.includes('Louvers');
@@ -749,6 +846,7 @@ function wauto(){if(!D)return;shutterOpts();renderFChips();fitems=build();fArea=
   const gs=Object.keys(fArea).sort((a,b)=>fArea[b]-fArea[a]);if(!m){wdraw();return}
   const tot=gs.reduce((s,g)=>s+fArea[g],0),need=sh.map(s=>s.pc/100*tot);
   fSurf={};for(const it of fitems)if(it.k==='lam')fSurf[it.grp]=it.surf;
+  if(ftype==='custom'&&custRoles&&custRoles.mapIt&&boards[curCombo]&&boards[curCombo].mine){const MI=custRoles.mapIt,ix=it=>{const k=sh.findIndex(s=>s.it===it);return k<0?0:k};for(const g of gs)fassign[g]=ix(g==='F'?MI.frame:g==='L'?MI.loft:MI.doors);wdraw();return}
   const order=[...gs].sort((a,b)=>(fSurf[a]==='panel'?0:1)-(fSurf[b]==='panel'?0:1)||fArea[b]-fArea[a]);
   for(const g of order){const ok=allowedFor(g);let cand=ok;
     if(fSurf[g]==='panel'){const force=g==='WF'?'Flute':g==='WL'?'Louvers':g==='WP'&&(ftype==='cot'||ftype==='bedset')?'Flute':null;const po=ok.filter(k=>PANELONLY.includes(sh[k].it.cat)&&(force?sh[k].it.cat===force:need[k]>=fArea[g]*0.5));if(po.length)cand=po}
@@ -798,7 +896,9 @@ async function wdraw(cv=$('#wcv'),legendBelow=false){
     else if(it.k==='solid'){path(it.poly);g.fillStyle=it.color;g.fill();
       if(it.deco.tv){g.strokeStyle='#000';g.lineWidth=3;g.stroke()}
       if(it.deco.tiles){const [a,b]=P(it.poly[0]),[c,d]=P(it.poly[2]);g.strokeStyle='rgba(255,255,255,.7)';g.lineWidth=1;for(let x=a;x<c;x+=s*0.5){g.beginPath();g.moveTo(x,b);g.lineTo(x,d);g.stroke()}for(let y=b;y<d;y+=s*0.5){g.beginPath();g.moveTo(a,y);g.lineTo(c,y);g.stroke()}}
-      if(it.deco.mat){g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1.5;g.stroke()}}
+      if(it.deco.mat){g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1.5;g.stroke()}
+      if(it.deco.wall){g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=2;g.stroke();const [a,b]=P(it.poly[0]);g.fillStyle='rgba(59,42,31,.55)';g.font='600 15px "Plus Jakarta Sans",sans-serif';g.fillText('Wall',a+8,b+20)}
+      if(it.deco.doorleaf){const [a,b]=P(it.poly[0]),[c,d2]=P(it.poly[2]);g.strokeStyle='rgba(0,0,0,.3)';g.lineWidth=2;const iw=(c-a)*0.14;g.strokeRect(a+iw,b+iw,c-a-2*iw,(d2-b)*0.42);g.strokeRect(a+iw,b+(d2-b)*0.5,c-a-2*iw,(d2-b)*0.42);g.fillStyle='#c9a24a';g.beginPath();g.arc(c-iw*0.7,b+(d2-b)*0.5,Math.max(4,s*0.07),0,7);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.font='600 15px "Plus Jakarta Sans",sans-serif';g.fillText('Door',a+8,b+20)}}
     else if(it.k==='glass'){const [x,y]=P([it.x,it.y]);drawGlass(g,x,y,it.w*s,it.h*s,it.kind,s)}
     else if(it.k==='h'){const [x,y]=P([it.x,it.y]);drawHandle(g,it,x,y,it.w*s,it.h*s,s)}}
   g.fillStyle='#3b2a1f';g.strokeStyle='#3b2a1f';g.lineWidth=1.5;g.font='700 20px "Plus Jakarta Sans",sans-serif';g.textAlign='center';
@@ -808,10 +908,10 @@ async function wdraw(cv=$('#wcv'),legendBelow=false){
   const gname=gp=>GNAME[gp]||(gp.startsWith('W')?(ftype==='cot'||ftype==='bedset'?'Headboard / wall panel':ftype==='mandir'?'Mandir arch':'Wall panel'):null)||({Ot:'Upper sections',Ob:'Lower sections',Ou:'Upper doors',Ol:'Lower doors',O0:'Left shutter',O1:'Right shutter'}[gp])||(gp.endsWith('t')&&gp.startsWith('Q')?'Upper sections':gp.endsWith('b')&&gp.startsWith('Q')?'Lower sections':null)||(gp.startsWith('Q')?(gp.endsWith('c')?'Centre shutters':gp==='Q0'?'Outer shutters':'Middle shutters'):gp);
   const parts=sh.map((_,k)=>[...new Set(Object.keys(fArea).filter(gp=>fassign[gp]===k).map(gname))].join(', '));
   const hw=[FHAND.find(h=>h[0]===handleType())?.[1],fitems.some(i=>i.k==='glass')?[...new Set(fitems.filter(i=>i.k==='glass').map(i=>i.kind))].map(k=>FGLASS.find(f=>f[0]===k)[1]+(k==='mirror'?'':' glass')).join(', '):null,FPROF.find(p=>p[0]===fprof)[1]+' hardware'].filter(Boolean).join(' · ');
-  $('#wleg').innerHTML=sh.map((x,k)=>`<li><span class="tile" style="${tileStyle(x.it)}"></span><div><b>${esc(x.it.code)}</b> <span class="hint" style="margin:0">${esc(x.it.name)}</span><div class="hint" style="margin:0">${esc(parts[k]||'Not used. Tap a part to use it')}</div></div><i>${act[k]}%<small>target ${x.pc}%</small></i></li>`).join('')+`<li class="hint" style="display:block">Hardware: ${esc(hw)}</li>`+(sh.some(x=>PANELONLY.includes(x.it.cat))?`<li class="hint" style="display:block">Flute panels and louvers go only on wall panels, a headboard or a small feature strip, never on shutters, so they may cover less than their target.</li>`:'')+(fstyle==='single'&&sh.length>1?`<li class="hint" style="display:block"><b>Single tone</b> uses only the main shade on the furniture. Pick another design style to use all shades.</li>`:'');
+  $('#wleg').innerHTML=sh.map((x,k)=>`<li><span class="tile" style="${tileStyle(x.it)}"></span><div><b>${esc(x.it.code)}</b> <span class="hint" style="margin:0">${esc(x.it.name)}</span><div class="hint" style="margin:0">${esc(parts[k]||'Not used. Tap a part to use it')}</div></div><i>${act[k]}%<small>${ftype==='custom'?'of the area':'target '+x.pc+'%'}</small></i></li>`).join('')+`<li class="hint" style="display:block">Hardware: ${esc(hw)}</li>`+(sh.some(x=>PANELONLY.includes(x.it.cat))?`<li class="hint" style="display:block">Flute panels and louvers go only on wall panels, a headboard or a small feature strip, never on shutters, so they may cover less than their target.</li>`:'')+(fstyle==='single'&&sh.length>1?`<li class="hint" style="display:block"><b>Single tone</b> uses only the main shade on the furniture. Pick another design style to use all shades.</li>`:'');
   if(legendBelow){let y=CH+30;for(let k=0;k<sh.length;k++){const it=sh[k].it,x=40+k*(cv.width-80)/sh.length,cw=(cv.width-80)/sh.length-110;await drawTile(g,it,x,y,90,90);g.fillStyle='#17756a';g.font='800 30px "Plus Jakarta Sans",sans-serif';g.fillText(act[k]+'%',x+104,y+30);g.fillStyle='#1d1713';g.font='800 24px "Plus Jakarta Sans",sans-serif';g.fillText(it.code,x+104,y+62);g.fillStyle='#6d6259';g.font='500 17px "Plus Jakarta Sans",sans-serif';wrapT(g,parts[k]||short(it.cat),x+104,y+88,cw,22)}
     g.fillStyle='#6d6259';g.font='500 17px "Plus Jakarta Sans",sans-serif';g.fillText('Hardware: '+hw,40,CH+170);
-    const tn=FTYPES.find(t=>t[0]===ftype)[1],sn=FSTYLES.find(t=>t[0]===fstyle)[1];g.fillStyle='#3b2a1f';g.fillRect(0,cv.height-56,cv.width,56);g.fillStyle='#f6efe7';g.font='700 21px "Plus Jakarta Sans",sans-serif';g.fillText(`${tn} · ${sn} · ${fmt(fsize.W)} × ${fmt(fsize.H)} ft · Advance laminates`,40,cv.height-21)}
+    const tn=(FTYPES.find(t=>t[0]===ftype)||[0,'Your design'])[1],sn=FSTYLES.find(t=>t[0]===fstyle)[1];g.fillStyle='#3b2a1f';g.fillRect(0,cv.height-56,cv.width,56);g.fillStyle='#f6efe7';g.font='700 21px "Plus Jakarta Sans",sans-serif';g.fillText(`${tn} · ${sn} · ${fmt(fsize.W)} × ${fmt(fsize.H)} ft · Advance laminates`,40,cv.height-21)}
 }
 $('#wcv').onclick=e=>{const r=e.target.getBoundingClientRect(),c=$('#wcv'),x=((e.clientX-r.left)/r.width*c.width-WOX)/WS,y=((e.clientY-r.top)/r.height*c.height-WOY)/WS;
   const it=topAt(x,y);if(!it||it.k!=='lam')return;const ok=allowedFor(it.grp);if(!ok.length)return;const ci=ok.indexOf(fassign[it.grp]);fassign[it.grp]=ok[(ci+1)%ok.length];wdraw()};
@@ -831,7 +931,7 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   D=j;N=j.n;
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
-  renderMyCodes();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
+  renderMyCodes();setupDescribe();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
   const h=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(h))show(h);
   addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(v))show(v)});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
