@@ -28,14 +28,36 @@ header{background:var(--band);color:var(--bandink)}
 header .wrap{padding-top:22px}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 6px;font-weight:800}
 header p{margin:0 0 14px;color:#d8c8b8;max-width:62ch}
-nav{display:flex;gap:4px;overflow-x:auto}
+nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
+#backbar{display:flex;align-items:center;gap:12px;padding-bottom:14px}#backbar[hidden]{display:none}
+#bhome{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px}
+#btitle{font-size:18px}
+.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:800px){.home{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 16px;min-height:150px;color:inherit;font:inherit}
+.hcard .ic{font-size:34px;line-height:1}
+.hcard b{font-size:18px;line-height:1.2}
+.hcard span{color:var(--mute);font-size:14px;line-height:1.35}
+.hlink{display:block;margin:18px auto 0;background:none;border:0;color:var(--acc);font-weight:700;font-size:16px;min-height:44px}
+details.more{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:14px 0}
+details.more>summary{padding:12px 14px;min-height:48px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary>span{flex:1}
+details.more>summary::after{content:"+";font-size:22px;color:var(--mute)}
+details.more[open]>summary::after{content:"−"}
+details.more>summary small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+details.more>.in{padding:0 14px 14px}
+details.more .mycodes{border:0;padding:0;margin:0;background:none}
+.step{font-size:16px;font-weight:800;margin:18px 0 8px;color:var(--ink)}
+.step:first-child{margin-top:4px}
 nav button{flex:none;background:none;border:0;color:#d8c8b8;padding:12px 14px;min-height:44px;border-radius:10px 10px 0 0;font-weight:700}
 nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
 </style>
 <header><div class="wrap">
 <h1>Laminate combination studio</h1>
-<p>Every shade from 19 Advance catalogues. Make design boards, try shades on a photo of your own room, plan furniture by size, or find a shade from a photo.</p>
-<nav role="tablist">
+<p id="hsub">Every shade from 19 Advance catalogues.</p>
+<div id="backbar" hidden><button id="bhome">← Home</button><b id="btitle"></b></div>
+<nav role="tablist" hidden>
 <button role="tab" data-v="combine" aria-selected="true">Combinations</button>
 <button role="tab" data-v="photo" aria-selected="false">My photo</button>
 <button role="tab" data-v="interior" aria-selected="false">Furniture designer</button>
@@ -90,7 +112,16 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 14px;margin-top:auto}
 .acts .ghost{flex:1 1 auto}
 </style>
-<section class="view" id="v-combine">
+<section class="view" id="v-home">
+<div class="home">
+<button class="hcard" data-go="combine"><span class="ic">🎨</span><b>Make a combination</b><span>2 or 3 shades that go well together</span></button>
+<button class="hcard" data-go="interior"><span class="ic">🛋️</span><b>Design furniture</b><span>Wardrobe, cot, TV unit, kitchen by size</span></button>
+<button class="hcard" data-go="photo"><span class="ic">📷</span><b>Try on my photo</b><span>Put shades on a photo of your room</span></button>
+<button class="hcard" data-go="find"><span class="ic">🔍</span><b>Find a shade</b><span>Upload a laminate photo, get the code</span></button>
+</div>
+<button class="hlink" data-go="browse">See all shades →</button>
+</section>
+<section class="view" id="v-combine" hidden>
 <style>
 .mycodes{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin:12px 0}
 .mycodes h4{margin:0 0 4px;font-size:16px}
@@ -104,15 +135,17 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 .sugg button{display:flex;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:4px 8px;min-height:44px;font-size:14px}
 .sugg .tile{width:32px;height:32px;border-radius:6px;flex:none}
 </style>
-<div class="mycodes" id="mc1"><h4>Use my codes</h4><p class="hint" style="margin:0">Already chosen your Advance shades? Type 1 to 3 codes and the boards, furniture and photo use exactly these.</p>
+
+<p class="step">Pick the look</p>
+<div class="bar" id="presets" aria-label="Quick picks"></div>
+<details class="more" id="cmore"><summary><span>Choose each shade type<small>Wooden, matt, glossy, stone, flute…</small></span></summary><div class="in"><div class="slots" id="slots"></div></div></details>
+<div class="bar"><button class="go" id="make">Make 3 combinations</button></div>
+<details class="more"><summary><span>I already have codes<small>Type your Advance codes</small></span></summary><div class="in"><div class="mycodes" id="mc1">
 <div class="row"><input type="search" class="mcin" data-i="1" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
 <div class="sugg" data-i="1"></div><div class="mcl" data-i="1"></div>
-<div class="row"><button class="go mcgo" data-i="1">Use these codes</button><button class="ghost mcclr" data-i="1">Clear</button></div></div>
-<div class="bar" id="presets" aria-label="Quick picks"></div>
-<div class="slots" id="slots"></div>
-<div class="bar"><button class="go" id="make">Make 3 combinations</button></div>
-<p class="hint" style="font-weight:700;color:var(--ink)">How much of each shade</p>
-<div class="bar" id="pcSet" style="margin-top:6px"></div>
+<div class="row"><button class="go mcgo" data-i="1">Use these codes</button><button class="ghost mcclr" data-i="1">Clear</button></div></div></div></details>
+<details class="more"><summary><span>How much of each shade<small>Auto, or set your own %</small></span></summary><div class="in"><div class="bar" id="pcSet"></div>
+</div></details>
 <p class="hint" id="count"></p>
 <div id="anchorBox"></div>
 <div class="boards" id="boards"></div>
@@ -177,29 +210,10 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <section class="view" id="v-interior" hidden>
 <div class="wd">
 <div>
-<div class="mycodes" id="dbox"><h4>Describe your design</h4><p class="hint" style="margin:0">Type or say it, for example sizes of the wall, wardrobe, door and loft, how many colours, which part gets which colour, and the catalogue.</p>
-<textarea id="dtext" rows="3" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;font-size:16px;font-family:inherit;color:inherit" placeholder="Make wardrobe 7x7 with loft 3x10 above, there is a door 3x7, wall 10x10. 2 colours, one for frame and one for wardrobe doors, paint colour for loft. Use only 1 mm laminate."></textarea>
-<div class="row"><button class="ghost" id="dmic">Speak</button><button class="go" id="dgo">Make it</button><button class="ghost" id="dagain">Try other shades</button></div>
-<p class="hint" id="dmicHint" hidden>To speak, tap the mic on your phone keyboard inside the box.</p>
-<div class="bar" id="dex" style="margin-top:8px"><button class="chip" data-t="Wardrobe 7x7 with loft 3x10, door 3x7, wall 10x10, 2 colours: walnut wardrobe doors and white frame, paint colour for loft, only 1 mm">Wardrobe + door + loft</button><button class="chip" data-t="Wardrobe 8x8, white doors, oak frame, glossy">8 × 8 wardrobe, white + oak</button><button class="chip" data-t="Wardrobe 6x7 with loft, single colour grey">Single colour 6 ft</button></div>
-<p class="hint" id="dsum"></p></div>
-<label for="comboPick">Combination</label>
-<select id="comboPick"></select>
-<div class="mycodes" id="mc2"><h4>Use my codes</h4><p class="hint" style="margin:0">Already chosen your Advance shades? Type 1 to 3 codes and the boards, furniture and photo use exactly these.</p>
-<div class="row"><input type="search" class="mcin" data-i="2" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
-<div class="sugg" data-i="2"></div><div class="mcl" data-i="2"></div>
-<div class="row"><button class="go mcgo" data-i="2">Use these codes</button><button class="ghost mcclr" data-i="2">Clear</button></div></div>
-<p class="lbl">Furniture</p>
+<p class="step">1. Furniture</p>
 <div id="ftype"></div>
-<p class="lbl">Design style</p>
-<div class="bar" id="fstyle"></div>
-<p class="lbl">Handle</p>
-<div class="bar" id="fhand"></div>
-<p class="lbl">Glass / mirror doors</p>
-<div class="bar" id="fglass"></div>
-<p class="hint" style="margin:0">Auto puts glass only where it is usual: crockery display, some kitchen wall units, a mirror on sliding wardrobes.</p>
-<p class="lbl">Profile and handle finish</p>
-<div class="bar" id="fprof"></div>
+<details class="more" id="fmoreT"><summary><span>More furniture<small>Dressing, study, crockery, mandir, sets…</small></span></summary><div class="in" id="ftypeMore"></div></details>
+<p class="step">2. Size</p>
 <div class="nums" id="fnums">
 <div id="fwB"><label for="ww" id="fwL">Width (ft)</label><input class="num" id="ww" type="number" inputmode="decimal" min="2" max="40" step="0.5" value="7"></div>
 <div id="fhB"><label for="wh" id="fhL">Height (ft)</label><input class="num" id="wh" type="number" inputmode="decimal" min="1" max="14" step="0.5" value="7"></div>
@@ -207,8 +221,33 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <div id="fnB"><label for="wn">Shutters</label><select id="wn"></select></div>
 </div>
 <p class="hint" id="fnote"></p>
-<p class="hint">Each shade covers the area its % asks for. Tap any part of the drawing to change its shade.</p>
-<div class="bar" style="margin-top:10px"><button class="ghost" id="wauto">Reset to %</button><button class="go" id="wsave">Save image</button></div>
+<p class="step">3. Shades</p>
+<select id="comboPick" aria-label="Combination"></select>
+<details class="more"><summary><span>I already have codes<small>Type your Advance codes</small></span></summary><div class="in"><div class="mycodes" id="mc2">
+<div class="row"><input type="search" class="mcin" data-i="2" placeholder="Type a code, e.g. 9218 or 628 DG" aria-label="Shade code" autocomplete="off"></div>
+<div class="sugg" data-i="2"></div><div class="mcl" data-i="2"></div>
+<div class="row"><button class="go mcgo" data-i="2">Use these codes</button><button class="ghost mcclr" data-i="2">Clear</button></div></div>
+</div></details>
+<div class="bar" style="margin-top:12px"><button class="go" id="wsave">Save image</button><button class="ghost" id="wauto">Reset</button></div>
+<p class="hint">Tap any part of the drawing to change its shade.</p>
+<details class="more"><summary><span>Type or speak your design<small>e.g. wardrobe 7x7 with loft, door 3x7</small></span></summary><div class="in"><div class="mycodes" id="dbox"><p class="hint" style="margin:0">Type or say it, for example sizes of the wall, wardrobe, door and loft, how many colours, which part gets which colour, and the catalogue.</p>
+<textarea id="dtext" rows="3" style="width:100%;margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;font-size:16px;font-family:inherit;color:inherit" placeholder="Make wardrobe 7x7 with loft 3x10 above, there is a door 3x7, wall 10x10. 2 colours, one for frame and one for wardrobe doors, paint colour for loft. Use only 1 mm laminate."></textarea>
+<div class="row"><button class="ghost" id="dmic">Speak</button><button class="go" id="dgo">Make it</button><button class="ghost" id="dagain">Try other shades</button></div>
+<p class="hint" id="dmicHint" hidden>To speak, tap the mic on your phone keyboard inside the box.</p>
+<div class="bar" id="dex" style="margin-top:8px"><button class="chip" data-t="Wardrobe 7x7 with loft 3x10, door 3x7, wall 10x10, 2 colours: walnut wardrobe doors and white frame, paint colour for loft, only 1 mm">Wardrobe + door + loft</button><button class="chip" data-t="Wardrobe 8x8, white doors, oak frame, glossy">8 × 8 wardrobe, white + oak</button><button class="chip" data-t="Wardrobe 6x7 with loft, single colour grey">Single colour 6 ft</button></div>
+<p class="hint" id="dsum"></p></div>
+</div></details>
+<details class="more"><summary><span>More options<small>Style, handle, glass, profile colour</small></span></summary><div class="in">
+<p class="lbl">Design style</p>
+<div class="bar" id="fstyle"></div>
+<p class="lbl">Handle</p>
+<div class="bar" id="fhand"></div>
+<p class="lbl">Glass / mirror doors</p>
+<div class="bar" id="fglass"></div>
+<p class="hint" style="margin:6px 0 0">Auto puts glass only where it is usual.</p>
+<p class="lbl">Profile and handle finish</p>
+<div class="bar" id="fprof"></div>
+</div></details>
 </div>
 <div><canvas id="wcv" width="1000" height="760" aria-label="Furniture front drawing"></canvas><ul class="wleg" id="wleg"></ul></div>
 </div>
@@ -284,7 +323,8 @@ function finList(it){return it.fins.map(f=>f+(D.fn[f]?' '+D.fn[f]:'')).join(' ·
 
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
-function show(v){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);if(v==='interior')wdraw();if(v==='photo')renderPhotoUI()}
+const VTITLE={combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
+function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='photo')renderPhotoUI()}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* catalogue folders */
@@ -657,6 +697,7 @@ const FGROUPS=[['Bedroom',[['wardrobe','Hinged wardrobe'],['sliding','Sliding wa
  ['Kitchen',[['kbase','Kitchen base unit'],['kwall','Kitchen wall unit'],['ktall','Tall / pantry unit']]],
  ['Complete sets',[['bedset','Bedroom set'],['livset','Living set'],['kitset','Kitchen set']]]];
 const FTYPES=FGROUPS.flatMap(g=>g[1]);
+const FMAIN=['wardrobe','wloft','sliding','cot','tv','kbase','kwall','kitset'];
 const FSTYLES=[['single','Single tone'],['modern','Modern slab'],['handleless','Handleless'],['shaker','Shaker'],['traditional','Traditional'],['fluted','Fluted'],['diagonal','Diagonal'],['band','Two-tone band'],['alternate','Alternate'],['frame','Contrast frame']];
 const FHAND=[['auto','Auto'],['bar','Bar handle'],['long','Long profile'],['knob','Knob'],['gprofile','G / J profile'],['gola','Gola'],['push','Push to open']];
 const FGLASS=[['auto','Auto'],['none','No glass'],['frosted','Frosted'],['tinted','Tinted'],['fluted','Fluted glass'],['mirror','Mirror']];
@@ -674,7 +715,7 @@ function renderComboPick(){if(typeof renderPhotoUI==='function'&&!$('#v-photo').
 $('#comboPick').onchange=e=>{curCombo=+e.target.value;wauto()};
 const chips=(arr,cur,attr)=>arr.map(([k,n])=>`<button class="chip" data-${attr}="${k}" aria-pressed="${k===cur}">${n}</button>`).join('');
 function renderFChips(){
-  $('#ftype').innerHTML=FGROUPS.map(([g,l])=>`<div class="fg"><span>${g}</span><div class="bar">${chips(l,ftype,'t')}</div></div>`).join('');
+  $('#ftype').innerHTML=`<div class="bar">${chips(FMAIN.map(k=>FTYPES.find(x=>x[0]===k)),ftype,'t')}</div>`;$('#ftypeMore').innerHTML=FGROUPS.map(([g,l])=>{l=l.filter(x=>!FMAIN.includes(x[0]));return l.length?`<div class="fg"><span>${g}</span><div class="bar">${chips(l,ftype,'t')}</div></div>`:''}).join('');
   $('#fstyle').innerHTML=chips(FSTYLES,fstyle,'s');$('#fhand').innerHTML=chips(FHAND,fhand,'h');$('#fglass').innerHTML=chips(FGLASS,fglass,'g');$('#fprof').innerHTML=chips(FPROF,fprof,'p');
   const t=ftype,set=['bedset','livset','custom'].includes(t);$('#lhBox').hidden=t!=='wloft';$('#fnB').hidden=!['wardrobe','sliding','wloft','kbase','kwall','kitset','panel'].includes(t);
   $('#fwB').hidden=set;$('#fhB').hidden=set||t==='kitset';
@@ -682,6 +723,7 @@ function renderFChips(){
   $('#fhL').textContent=t==='cot'?'Wall panel height (ft)':t==='panel'?'Wall height (ft)':'Height (ft)';
   $('#fnote').textContent=t==='custom'?'Made from your description. Pick a furniture type above to go back.':FNOTE[t]||'';if(t==='custom'){$('#fnB').hidden=true;$('#lhBox').hidden=true}
 }
+$('#ftypeMore').onclick=e=>$('#ftype').onclick(e);
 $('#ftype').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;ftype=b.dataset.t;store.set('ftype2',ftype);const d=FDEF[ftype];if(d[0])$('#ww').value=d[0];if(d[1])$('#wh').value=d[1];$('#wn').value='';wauto()};
 for(const [id,key,st] of [['#fstyle','s','fstyle2'],['#fhand','h','fhand'],['#fglass','g','fglass'],['#fprof','p','fprof']])
   $(id).onclick=e=>{const b=e.target.closest(`[data-${key}]`);if(!b)return;const v=b.dataset[key];if(key==='s')fstyle=v;if(key==='h')fhand=v;if(key==='g')fglass=v;if(key==='p')fprof=v;store.set(st,v);wauto()};
@@ -932,8 +974,9 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
   renderMyCodes();setupDescribe();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
-  const h=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(h))show(h);
-  addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['combine','find','browse','interior','photo'].includes(v))show(v)});
+  const h=location.hash.slice(1);show(['combine','find','browse','interior','photo'].includes(h)?h:'home');
+  document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});$('#bhome').onclick=()=>show('home');
+  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','find','browse','interior','photo'].includes(v)?v:'home')});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
 }
 </script>
