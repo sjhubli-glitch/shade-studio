@@ -45,7 +45,7 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 #ecv{width:100%;display:block;border-radius:14px;background:var(--panel);touch-action:manipulation}
 .nf{background:#fff4e0;border:1px solid #e7c58a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
 #rcv{width:100%;display:block;border-radius:14px;margin-top:12px;background:#ddd;touch-action:manipulation;cursor:pointer}
-#rleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#rleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#rleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#rleg b{font-size:16px}#rleg small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+#rleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#rleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#rleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#rleg li{cursor:pointer}#rleg .rchg{flex:none;font-weight:700;color:var(--acc);font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:999px}#rleg b{font-size:16px}#rleg small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 #rtabs .chip{min-height:46px;font-size:15px}
 #rsheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}#rsheet[hidden]{display:none}
 .rsin{background:var(--panel,#fff);width:100%;max-width:640px;max-height:72vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 16px 24px;transform:translateY(100%);transition:transform .2s}
@@ -1241,10 +1241,12 @@ async function rDraw(cv){cv=cv||$('#rcv');const g=cv.getContext('2d'),R=ROOMS[rK
   const vg=g.createRadialGradient(RW/2,RH*0.42,RW*0.2,RW/2,RH*0.5,RW*0.78);vg.addColorStop(0,'rgba(255,248,235,.05)');vg.addColorStop(1,'rgba(30,20,10,.28)');g.fillStyle=vg;g.fillRect(0,0,RW,RH);
   
   rLegend()}
-function rLegend(){const R=RPREF[rKind];const used={};for(const gname in R){const it=rSel[gname];if(!it)continue;(used[it.k]=used[it.k]||{it,parts:[]}).parts.push(RLAB[gname])}
-  $('#rleg').innerHTML=Object.values(used).map(({it,parts})=>`<li><i class="tile" style="${tileStyle(it)}"></i><div><b>${esc(it.code)}</b> ${esc(it.name)}<small>${parts.join(', ')}</small></div></li>`).join('')}
+function rLegend(){const R=RPREF[rKind];const used={};for(const gname in R){const it=rSel[gname];if(!it)continue;(used[it.k]=used[it.k]||{it,parts:[],gs:[]}).parts.push(RLAB[gname]);used[it.k].gs.push(gname)}
+  $('#rleg').innerHTML=Object.values(used).map(({it,parts,gs})=>`<li data-gs="${gs.join(',')}"><i class="tile" style="${tileStyle(it)}"></i><div style="flex:1"><b>${esc(it.code)}</b> ${esc(it.name)}<small>${parts.join(', ')}</small></div><span class="rchg">Change</span></li>`).join('')}
+$('#rleg').onclick=e=>{const li=e.target.closest('[data-gs]');if(!li)return;const gs=li.dataset.gs.split(',');rOpen(gs[0],gs.length>1?gs:null)};
 function rHit(x,y){const inP=(pts)=>{let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>y)!==(yj>y))&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};for(let i=rFace.length-1;i>=0;i--)if(inP(rFace[i].pts))return rFace[i].g;return null}
-function rOpen(gname){rSheetG=gname;const S=$('#rsheet');$('#rsT').textContent=RLAB[gname]||'';$('#rsQ').value='';
+let rSheetGs=null;
+function rOpen(gname,many){rSheetG=gname;rSheetGs=many||null;const S=$('#rsheet');$('#rsT').textContent=many?many.map(g=>RLAB[g]).join(', '):(RLAB[gname]||'');$('#rsQ').value='';
   if(gname==='paint'){$('#rsQwrap').hidden=true;$('#rsList').innerHTML=PAINTS.map(([n,c])=>`<button class="rsw" data-paint="${c}"><i style="background:${c}"></i><span>${n}</span></button>`).join('')}
   else{$('#rsQwrap').hidden=false;rList()}
   S.hidden=false;requestAnimationFrame(()=>S.classList.add('on'))}
@@ -1265,7 +1267,7 @@ function roomOpen(kind){rKind=kind||rKind;rDefault();show('room');rRender()}
 $('#rtabs').onclick=e=>{const b=e.target.closest('[data-room]');if(!b)return;rKind=b.dataset.room;rDefault();rRender()};
 $('#rcv').onclick=e=>{const c=$('#rcv'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*RW,y=(e.clientY-r.top)/r.height*RH,g=rHit(x,y);if(g)rOpen(g)};
 $('#rsList').onclick=e=>{const p=e.target.closest('[data-paint]');if(p){rPaint[rKind]=p.dataset.paint;rClose();rDraw();return}
-  const b=e.target.closest('[data-k]');if(!b)return;const it=byKey(b.dataset.k);if(!it)return;if(rSheetG==='floor')rFloor=it;else rSel[rSheetG]=it;rClose();rDraw()};
+  const b=e.target.closest('[data-k]');if(!b)return;const it=ALL.find(x=>String(x.k)===b.dataset.k);if(!it)return;if(rSheetG==='floor')rFloor=it;else (rSheetGs||[rSheetG]).forEach(g=>{if(g==='panel'||!PANELONLY.includes(it.cat))rSel[g]=it});rClose();rDraw()};
 $('#rsQ').oninput=()=>rList($('#rsQ').value);
 $('#rsX').onclick=rClose;$('#rsheet').onclick=e=>{if(e.target.id==='rsheet')rClose()};
 $('#rSave').onclick=async()=>{const c=document.createElement('canvas');c.width=RW;c.height=RH;await rDraw(c);
