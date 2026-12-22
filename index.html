@@ -46,6 +46,7 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 .nf{background:#fff4e0;border:1px solid #e7c58a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
 #rcv{width:100%;display:block;border-radius:14px;margin-top:12px;background:#ddd;touch-action:manipulation;cursor:pointer}
 #rcmp{display:grid;gap:12px;margin-top:12px}@media(min-width:800px){#rcmp{grid-template-columns:repeat(3,minmax(0,1fr))}}#rcmp[hidden]{display:none}.rcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}.rcard canvas{width:100%;border-radius:10px;display:block}.rcard p{margin:8px 2px;font-size:14px;line-height:1.4}.rcard button{width:100%}
+#scv{width:100%;display:block;border-radius:12px;touch-action:none;margin-top:8px}#sleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#sleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#sleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#sleg small{display:block;color:var(--mute);font-size:13px}
 #rleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#rleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#rleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#rleg li{cursor:pointer}#rleg .rchg{flex:none;font-weight:700;color:var(--acc);font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:999px}#rleg b{font-size:16px}#rleg small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 #rtabs .chip{min-height:46px;font-size:15px}
 #rsheet{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;display:flex;align-items:flex-end;justify-content:center}#rsheet[hidden]{display:none}
@@ -143,10 +144,35 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <button class="hcard big" data-ez="codes"><span class="ic">🔢</span><b>I have shade codes</b><span>Type your Advance codes and see them on your furniture</span></button>
 <button class="hcard big" data-ez="suggest"><span class="ic">✨</span><b>Suggest shades for me</b><span>Pick your furniture and a look, we choose the shades</span></button>
 <button class="hcard big" data-room-open="bedroom"><span class="ic">🏠</span><b>See shades in a room</b><span>Bedroom, TV unit and kitchen. Tap any area to change it</span></button>
+<button class="hcard big" data-site="open"><span class="ic">📷</span><b>Design on my site photo</b><span>Upload your wall photo, tap 4 corners, see the furniture there</span></button>
 <button class="hcard big" data-go="find"><span class="ic">🔍</span><b>Find a shade from a photo</b><span>Upload a laminate photo, get the nearest codes</span></button>
 </div>
 <details class="more" style="margin-top:22px"><summary><span>More tools<small>For showroom staff</small></span></summary><div class="in"><div class="bar">
 <button class="chip" data-go="combine">Combination boards</button><button class="chip" data-go="interior">Full furniture designer</button><button class="chip" data-go="photo">Try on a room photo</button><button class="chip" data-go="browse">All shades</button></div></div></details>
+</section>
+<section class="view" id="v-site" hidden>
+<div class="ez">
+<div id="sNeed">
+<p class="step">First, make your design</p>
+<p class="hint" style="margin-top:0">Choose the furniture, its size and shades. Then we put it on your site photo.</p>
+<button class="hcard big" data-site="codes" style="width:100%;margin-bottom:10px"><span class="ic">🔢</span><b>I have shade codes</b></button>
+<button class="hcard big" data-site="suggest" style="width:100%"><span class="ic">✨</span><b>Suggest shades for me</b></button>
+</div>
+<div id="sMain" hidden>
+<p class="ezstep" id="sInfo"></p>
+<label class="drop" for="sfile" id="sUp"><b>Upload a photo of your site</b><span class="hint">Stand straight in front of the wall and keep the full wall in the photo.</span></label>
+<input type="file" id="sfile" accept="image/*" hidden>
+<p class="steptip" id="sTip"></p>
+<div id="sWrap" hidden><canvas id="scv" aria-label="Your site photo with the design"></canvas></div>
+<div id="sActs" hidden>
+<ul id="sleg"></ul>
+<button class="go wide" id="sOther">Show other shades</button>
+<div class="ez2"><button class="go" id="sSave">Save image</button><button class="go wa" id="sWa">WhatsApp</button></div>
+<div class="ez2"><button class="ghost" id="sRedo">Redo corners</button><button class="ghost" id="sNew">New photo</button></div>
+</div>
+<button class="ghost wide" data-go="easy">← Change design</button>
+</div>
+</div>
 </section>
 <section class="view" id="v-room" hidden>
 <div class="ez" style="max-width:980px">
@@ -192,6 +218,7 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <canvas id="ecv" width="1000" height="760" aria-label="Your furniture design"></canvas>
 <p class="hint" style="text-align:center;margin:6px 0 0">Tap any part to change its shade.</p>
 <ul class="wleg" id="eleg"></ul>
+<button class="go wide" data-site="open" style="background:#17756a">📷 See it on my site photo</button>
 <button class="go wide" data-room-open="auto" style="background:#3d2a1e">🏠 See it in a real room</button>
 <button class="go wide" id="ezOther">Show other shades</button>
 <div class="ez2"><button class="go" id="ezSave">Save image</button><button class="go wa" id="ezWa">WhatsApp</button></div>
@@ -407,8 +434,8 @@ function finList(it){return it.fins.map(f=>f+(D.fn[f]?' '+D.fn[f]:'')).join(' ·
 
 /* tabs */
 const tabs=[...document.querySelectorAll('nav button')];
-const VTITLE={easy:'',room:'See in a room',codes:'Use my codes',combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
-function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=v==='home'||v==='codes'||v==='easy'||v==='room';scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='easy'&&D)eGo(eStep);if(v==='room'&&D){if(!Object.keys(rSel).length)rDefault();rRender()}if(v==='photo')renderPhotoUI()}
+const VTITLE={easy:'',site:'Design on my site photo',room:'See in a room',codes:'Use my codes',combine:'Make a combination',interior:'Design furniture',photo:'Try on my photo',find:'Find a shade',browse:'All shades'};
+function show(v){$('#backbar').hidden=v==='home';$('#hsub').hidden=v!=='home';$('#btitle').textContent=VTITLE[v]||'';$('#catBox').hidden=['home','codes','easy','room','site'].includes(v);scrollTo(0,0);tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);if(location.hash!=='#'+v)history.replaceState(null,'',v==='home'?location.pathname+location.search:'#'+v);if(v==='interior')wdraw();if(v==='easy'&&D)eGo(eStep);if(v==='site'&&D){sRender();sLeg()}if(v==='room'&&D){if(!Object.keys(rSel).length)rDefault();rRender()}if(v==='photo')renderPhotoUI()}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.v));
 
 /* catalogue folders */
@@ -1015,14 +1042,17 @@ function drawHandle(g,it,x,y,w,h,s){const ht=handleType(),pc=PCOL[fprof],trad=ht
   else if(ht==='gprofile'||ht==='gola'){if(it.t==='wall')g.fillRect(x+2,y+h-Math.max(3,s*0.05)-1,w-4,Math.max(3,s*0.05));else if(it.t==='base')g.fillRect(x+2,y+1,w-4,Math.max(3,s*0.05));else g.fillRect(right?x+w-Math.max(3,s*0.05):x,y+h*0.1,Math.max(3,s*0.05),h*0.8)}
   else if(ht==='long'){g.fillRect(ex,it.t==='tall'||it.t==='slide'?y+h*0.12:y+h*0.15,Math.max(3,s*0.05),it.t==='tall'||it.t==='slide'?h*0.76:h*0.7)}
   else g.fillRect(ex,hy,Math.max(4,s*0.06),Math.min(h*0.3,s*1.1))}
-async function wdraw(cv=$('#wcv'),legendBelow=false){
-  if(!D)return;const sh=comboShares();if(!sh.length||!fitems.length)return;const dh=Math.round(Math.min(cv.width*0.95,Math.max(cv.width*0.42,cv.width*(fsize.H+2.2)/(fsize.W+2.2))));cv.height=dh+(legendBelow?260:0);const g=cv.getContext('2d'),CW=cv.width,CH=dh;
-  g.fillStyle='#ece7df';g.fillRect(0,0,cv.width,cv.height);
-  const pad=80,s=Math.min((CW-pad*2)/fsize.W,(CH-pad*2)/fsize.H),ox=(CW-fsize.W*s)/2,oy=(CH-fsize.H*s)/2+12;cv._g=[s,ox,oy];if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
-  g.fillStyle='#d9d2c7';g.fillRect(0,oy+fsize.H*s,cv.width,CH-(oy+fsize.H*s));
+async function wdraw(cv=$('#wcv'),legendBelow=false,opt={}){
+  if(!D)return;const sh=comboShares();if(!sh.length||!fitems.length)return;const CL=!!opt.clean;
+  if(CL){cv.width=Math.round(fsize.W*120);cv.height=Math.round(fsize.H*120)}
+  const dh=CL?cv.height:Math.round(Math.min(cv.width*0.95,Math.max(cv.width*0.42,cv.width*(fsize.H+2.2)/(fsize.W+2.2))));if(!CL)cv.height=dh+(legendBelow?260:0);const g=cv.getContext('2d'),CW=cv.width,CH=dh;
+  if(CL)g.clearRect(0,0,CW,CH);else{g.fillStyle='#ece7df';g.fillRect(0,0,cv.width,cv.height)}
+  const pad=80,s=CL?120:Math.min((CW-pad*2)/fsize.W,(CH-pad*2)/fsize.H),ox=CL?0:(CW-fsize.W*s)/2,oy=CL?0:(CH-fsize.H*s)/2+12;cv._g=[s,ox,oy];if(cv.id==='wcv'){WS=s;WOX=ox;WOY=oy}
+  if(!CL){g.fillStyle='#d9d2c7';g.fillRect(0,oy+fsize.H*s,cv.width,CH-(oy+fsize.H*s))}
   const P=p=>[ox+p[0]*s,oy+p[1]*s],path=poly=>{g.beginPath();poly.forEach((q,i)=>{const [x,y]=P(q);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()};
   const bbox=poly=>{const xs=poly.map(q=>q[0]),ys=poly.map(q=>q[1]),x0=Math.min(...xs),y0=Math.min(...ys);return [x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0]};
   for(const it of fitems){
+    if(CL&&it.deco&&(it.deco.wall||it.deco.doorleaf))continue;
     if(it.k==='lam'){const shd=(sh[fassign[it.grp]]||sh[0]).it;g.save();path(it.poly);g.clip();g.fillStyle=await pattern(g,shd,3.5*s);g.fillRect(0,0,cv.width,CH);
       const [bx,by,bw,bh]=bbox(it.poly);
       if(it.deco.flute){const [X0,Y0]=P([bx,by]),[X1,Y1]=P([bx+bw,by+bh]),stp=Math.max(4,s*0.13);for(let x=X0+stp/2;x<X1;x+=stp){g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x,Y0,Math.max(1.5,stp*0.18),Y1-Y0);g.fillStyle='rgba(255,255,255,.14)';g.fillRect(x+Math.max(1.5,stp*0.18),Y0,Math.max(1,stp*0.1),Y1-Y0)}}
@@ -1039,8 +1069,8 @@ async function wdraw(cv=$('#wcv'),legendBelow=false){
     else if(it.k==='glass'){const [x,y]=P([it.x,it.y]);drawGlass(g,x,y,it.w*s,it.h*s,it.kind,s)}
     else if(it.k==='h'){const [x,y]=P([it.x,it.y]);drawHandle(g,it,x,y,it.w*s,it.h*s,s)}}
   g.fillStyle='#3b2a1f';g.strokeStyle='#3b2a1f';g.lineWidth=1.5;g.font='700 20px "Plus Jakarta Sans",sans-serif';g.textAlign='center';
-  const X1=ox+fsize.W*s,Y1=oy+fsize.H*s;g.beginPath();g.moveTo(ox,oy-30);g.lineTo(X1,oy-30);g.moveTo(ox,oy-38);g.lineTo(ox,oy-22);g.moveTo(X1,oy-38);g.lineTo(X1,oy-22);g.stroke();g.fillText(fmt(fsize.W)+' ft',(ox+X1)/2,oy-40);
-  g.beginPath();g.moveTo(X1+30,oy);g.lineTo(X1+30,Y1);g.moveTo(X1+22,oy);g.lineTo(X1+38,oy);g.moveTo(X1+22,Y1);g.lineTo(X1+38,Y1);g.stroke();g.save();g.translate(X1+40,(oy+Y1)/2);g.rotate(-Math.PI/2);g.fillText(fmt(fsize.H)+' ft',0,-4);g.restore();g.textAlign='start';
+  const X1=ox+fsize.W*s,Y1=oy+fsize.H*s;if(!CL){g.beginPath();g.moveTo(ox,oy-30);g.lineTo(X1,oy-30);g.moveTo(ox,oy-38);g.lineTo(ox,oy-22);g.moveTo(X1,oy-38);g.lineTo(X1,oy-22);g.stroke();g.fillText(fmt(fsize.W)+' ft',(ox+X1)/2,oy-40);
+  g.beginPath();g.moveTo(X1+30,oy);g.lineTo(X1+30,Y1);g.moveTo(X1+22,oy);g.lineTo(X1+38,oy);g.moveTo(X1+22,Y1);g.lineTo(X1+38,Y1);g.stroke();g.save();g.translate(X1+40,(oy+Y1)/2);g.rotate(-Math.PI/2);g.fillText(fmt(fsize.H)+' ft',0,-4);g.restore()}g.textAlign='start';
   const tot=Object.values(fArea).reduce((a,b)=>a+b,0)||1,act=window.lastAct=sh.map((_,k)=>Math.round(Object.keys(fArea).reduce((t,gp)=>t+(fassign[gp]===k?fArea[gp]:0),0)/tot*100));
   const gname=gp=>GNAME[gp]||(gp.startsWith('W')?(ftype==='cot'||ftype==='bedset'?'Headboard / wall panel':ftype==='mandir'?'Mandir arch':'Wall panel'):null)||({Ot:'Upper sections',Ob:'Lower sections',Ou:'Upper doors',Ol:'Lower doors',O0:'Left shutter',O1:'Right shutter'}[gp])||(gp.endsWith('t')&&gp.startsWith('Q')?'Upper sections':gp.endsWith('b')&&gp.startsWith('Q')?'Lower sections':null)||(gp.startsWith('Q')?(gp.endsWith('c')?'Centre shutters':gp==='Q0'?'Outer shutters':'Middle shutters'):gp);
   const parts=window.lastParts=sh.map((_,k)=>[...new Set(Object.keys(fArea).filter(gp=>fassign[gp]===k).map(gname))].join(', '));
@@ -1063,7 +1093,9 @@ const FLUTEL=['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X
 let em='codes',eT=store.get('eT','wardrobe'),eL=store.get('eL',0),eC=store.get('eC',0),eStep=1;
 const eLines=()=>{const c=EZC[eC][1];return c?new Set([...c,...FLUTEL].map(l=>D.lines.indexOf(l))):new Set(D.lines.map((_,i)=>i))};
 function ezStart(mode){em=mode;eStep=1;show('easy')}
-function eGo(n){eStep=n;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#ezStep').textContent=`Step ${n} of 3`;$('#btitle').textContent=em==='codes'?'I have shade codes':'Suggest shades';
+function eGo(n){if(n===3&&siteNext){eStep=3;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i!==2);eApply();siteNext=false;siteOpen();return}
+  return eGo2(n)}
+function eGo2(n){eStep=n;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#ezStep').textContent=`Step ${n} of 3`;$('#btitle').textContent=em==='codes'?'I have shade codes':'Suggest shades';
   if(n===1)eR1();if(n===2)eR2();if(n===3)eApply();scrollTo(0,0)}
 function eR1(){$('#ezT').innerHTML=EZT.map(([k,n,i])=>`<button class="eztile" data-t="${k}" aria-pressed="${k===eT}"><i>${i}</i>${n}</button>`).join('');eSize(false)}
 function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];
@@ -1082,7 +1114,7 @@ $('#ezCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;eC=+b.
 $('#ezL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;eL=+b.dataset.l;store.set('eL',eL);eR2()};
 $('#ez2n').onclick=()=>{if(em==='codes'&&!myCodes.map(byKey).filter(Boolean).length){$('#mc3 .mcin').focus();$('#ez2n').textContent='Add a code first';setTimeout(()=>$('#ez2n').textContent='Show my design',1500);return}eGo(3)};
 $('#ez2b').onclick=()=>eGo(1);$('#ez3s').onclick=()=>eGo(2);$('#ez3f').onclick=()=>eGo(1);
-function eApply(){ftype=eT;$('#ww').value=+$('#ew').value||FDEF[eT][0];$('#wh').value=+$('#eh').value||FDEF[eT][1];$('#wn').value='';shutterOpts.lastT=null;fstyle='modern';fhand='auto';fglass='auto';
+function eApply(){eDone=true;ftype=eT;$('#ww').value=+$('#ew').value||FDEF[eT][0];$('#wh').value=+$('#eh').value||FDEF[eT][1];$('#wn').value='';shutterOpts.lastT=null;fstyle='modern';fhand='auto';fglass='auto';
   if(em==='codes'){const its=myCodes.map(byKey).filter(Boolean).slice(0,3);myBoard=its;myBoard.mine=true;myBoard.title='My codes';delete pcBoard[0];boards=[myBoard,...boards.filter(b=>!b.mine).slice(0,3)];curCombo=0;$('#ezOther').hidden=true}
   else{const L=eLines();sel.clear();L.forEach(i=>sel.add(i));applyCats();slots=EZL[eL][1].slice();store.set('slots',slots);renderSlots();renderPresets();makeAll();curCombo=Math.max(0,boards.findIndex(b=>!b.mine));$('#ezOther').hidden=false}
   renderBoards();renderComboPick();eDraw()}
@@ -1430,6 +1462,61 @@ $('#rBack').onclick=()=>history.length>1&&rFrom?show(rFrom):show('home');
 let rFrom=null;
 document.addEventListener('click',e=>{const z=e.target.closest('[data-room-open]');if(z){rFrom=$('#v-easy').hidden?'home':'easy';roomOpen(z.dataset.roomOpen==='auto'?({cot:'bedroom',wardrobe:'bedroom',wloft:'bedroom',sliding:'bedroom',panel:'bedroom',tv:'living',kbase:'kitchen',kwall:'kitchen'})[eT]||'bedroom':z.dataset.roomOpen)}});
 
+
+/* ---------- design on my site photo ---------- */
+let sImg=null,sPts=[],sFur=null,sDrag=-1,sBase=null;
+const SW=1400;
+let eDone=false;const sHave=()=>eDone&&fitems.length&&comboShares().length;
+function siteOpen(){show('site');sRender()}
+function sRender(){const has=sHave();$('#sNeed').hidden=has;$('#sMain').hidden=!has;if(!has)return;
+  $('#sInfo').textContent=`${(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1]} · ${fmt(fsize.W)} × ${fmt(fsize.H)} ft`;
+  $('#sUp').hidden=!!sImg;$('#sWrap').hidden=!sImg;$('#sActs').hidden=!(sImg&&sPts.length===4);
+  $('#sTip').textContent=!sImg?'':sPts.length<4?`Tap the 4 corners where the ${fmt(fsize.W)} × ${fmt(fsize.H)} ft furniture will go (${sPts.length}/4). Start at the bottom-left on the floor.`:'Drag a corner dot to adjust. Tap the furniture to change a shade.';
+  sPaint()}
+function sLoad(f){loadImg(f,im=>{const c=document.createElement('canvas'),k=Math.min(1,SW/Math.max(im.width,im.height)*1.0);c.width=Math.round(im.width*Math.min(1,SW/im.width));c.height=Math.round(im.height*c.width/im.width);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);sImg=c;sPts=[];sFur=null;const cv=$('#scv');cv.width=c.width;cv.height=c.height;sRender()})}
+async function sMakeFur(){const c=document.createElement('canvas');await wdraw(c,false,{clean:true});sFur=c}
+async function sPaint(){const cv=$('#scv');if(!sImg)return;const g=cv.getContext('2d');g.drawImage(sImg,0,0);
+  if(sPts.length===4){if(!sFur)await sMakeFur();sWarp(g);}
+  sPts.forEach((p,i)=>{g.beginPath();g.arc(p[0],p[1],Math.max(10,cv.width/90),0,7);g.fillStyle='rgba(23,117,106,.9)';g.fill();g.lineWidth=3;g.strokeStyle='#fff';g.stroke()});
+  if(sPts.length>1&&sPts.length<4){g.beginPath();sPts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.strokeStyle='rgba(23,117,106,.9)';g.lineWidth=3;g.stroke()}}
+function sOrder(){// bottom-left, bottom-right, top-right, top-left → homog wants TL,TR,BR,BL order used by orderPts
+  return orderPts(sPts)}
+function sWarp(g){const p=sOrder(),inv=homog(p),W=g.canvas.width,H=g.canvas.height,fw=sFur.width,fh=sFur.height;
+  const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.max(0,Math.floor(Math.min(...xs))),x1=Math.min(W-1,Math.ceil(Math.max(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),y1=Math.min(H-1,Math.ceil(Math.max(...ys)));
+  // soft contact shadow along the bottom edge
+  const bl=p[3],br=p[2];g.save();g.translate(-6000,0);g.shadowColor='rgba(20,12,5,.55)';g.shadowBlur=Math.max(18,(x1-x0)/18);g.shadowOffsetX=6000;g.shadowOffsetY=4;g.beginPath();g.moveTo(bl[0],bl[1]-6);g.lineTo(br[0],br[1]-6);g.lineTo(br[0],br[1]+4);g.lineTo(bl[0],bl[1]+4);g.closePath();g.fillStyle='#000';g.fill();g.restore();
+  const bw=x1-x0+1,bh=y1-y0+1;if(bw<2||bh<2)return;const dst=g.getImageData(x0,y0,bw,bh),dd=dst.data,src=sFur.getContext('2d').getImageData(0,0,fw,fh).data;
+  for(let y=0;y<bh;y++){const Y=y+y0;for(let x=0;x<bw;x++){const X=x+x0,w=inv[6]*X+inv[7]*Y+inv[8],u=(inv[0]*X+inv[1]*Y+inv[2])/w,v=(inv[3]*X+inv[4]*Y+inv[5])/w;if(u<0||u>1||v<0||v>1)continue;
+    const fx=Math.min(fw-1.001,u*(fw-1)),fy=Math.min(fh-1.001,v*(fh-1)),ix=fx|0,iy=fy|0,ax=fx-ix,ay=fy-iy,i00=(iy*fw+ix)*4,i10=i00+4,i01=i00+fw*4,i11=i01+4,o=(y*bw+x)*4;
+    const a=((src[i00+3]*(1-ax)+src[i10+3]*ax)*(1-ay)+(src[i01+3]*(1-ax)+src[i11+3]*ax)*ay)/255;if(a<=0.01)continue;
+    for(let c=0;c<3;c++){const s=(src[i00+c]*(1-ax)+src[i10+c]*ax)*(1-ay)+(src[i01+c]*(1-ax)+src[i11+c]*ax)*ay;dd[o+c]=s*a+dd[o+c]*(1-a)}}}
+  g.putImageData(dst,x0,y0);
+  // light: soft top highlight and bottom shade inside the quad
+  const tl=p[0],gr=g.createLinearGradient(0,Math.min(tl[1],p[1][1]),0,Math.max(bl[1],br[1]));gr.addColorStop(0,'rgba(255,248,235,.08)');gr.addColorStop(0.7,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.10)');
+  g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=gr;g.fill()}
+function sXY(e){const cv=$('#scv'),r=cv.getBoundingClientRect();return [(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]}
+$('#scv').onpointerdown=e=>{if(!sImg)return;const [x,y]=sXY(e),R=Math.max(30,$('#scv').width/30);sDrag=sPts.findIndex(p=>Math.hypot(p[0]-x,p[1]-y)<R);
+  if(sDrag>=0){$('#scv').setPointerCapture(e.pointerId);e.preventDefault();return}
+  if(sPts.length<4){sPts.push([x,y]);if(sPts.length===4)sFur=null;sRender();return}
+  // tap on furniture → change that part
+  const p=sOrder(),inv=homog(p),w=inv[6]*x+inv[7]*y+inv[8],u=(inv[0]*x+inv[1]*y+inv[2])/w,v=(inv[3]*x+inv[4]*y+inv[5])/w;if(u<0||u>1||v<0||v>1)return;
+  const it=topAt(u*fsize.W,v*fsize.H);if(!it||it.k!=='lam')return;const ok=allowedFor(it.grp);if(!ok.length)return;const ci=ok.indexOf(fassign[it.grp]);fassign[it.grp]=ok[(ci+1)%ok.length];sFur=null;sPaint();sLeg()};
+$('#scv').onpointermove=e=>{if(sDrag<0)return;sPts[sDrag]=sXY(e);const cv=$('#scv'),g=cv.getContext('2d');g.drawImage(sImg,0,0);const p=sOrder();g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle='rgba(23,117,106,.25)';g.fill();g.strokeStyle='#17756a';g.lineWidth=3;g.stroke();
+  sPts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],Math.max(10,cv.width/90),0,7);g.fillStyle='rgba(23,117,106,.9)';g.fill()})};
+$('#scv').onpointerup=$('#scv').onpointercancel=()=>{if(sDrag>=0){sDrag=-1;sPaint()}};
+function sLeg(){const sh=comboShares();$('#sleg').innerHTML=sh.map((x,k)=>`<li><i class="tile" style="${tileStyle(x.it)}"></i><div style="flex:1"><b>${esc(x.it.code)}</b> ${esc(x.it.name)}<small>${esc((window.lastParts||[])[k]||short(x.it.cat))}</small></div><b>${(window.lastAct||[])[k]??x.pc}%</b></li>`).join('')}
+$('#sfile').onchange=e=>{const f=e.target.files[0];if(f)sLoad(f);e.target.value=''};
+$('#sRedo').onclick=()=>{sPts=[];sFur=null;sRender()};
+$('#sNew').onclick=()=>{sImg=null;sPts=[];sFur=null;sRender()};
+$('#sOther').onclick=()=>{const avoid=new Set(boards.flat());if(boards[curCombo]&&boards[curCombo].mine)return;boards[curCombo]=makeBoard(avoid);delete pcBoard[curCombo];renderBoards();renderComboPick();sFur=null;setTimeout(()=>{sPaint();sLeg()},300)};
+$('#sSave').onclick=()=>{const cv=$('#scv'),c=document.createElement('canvas');c.width=cv.width;c.height=cv.height+90;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  const keep=sPts;g.drawImage(sImg,0,0);if(sFur&&sPts.length===4)sWarp(g);const sh=comboShares();g.fillStyle='#1d1713';g.font='700 26px system-ui,sans-serif';g.fillText(sh.map(x=>x.it.code).join('  ·  ')+'   —  Advance laminates',20,cv.height+55);
+  c.toBlob(b=>showImage(b,'Design on site photo','site-design.png'),'image/png')};
+$('#sWa').onclick=()=>{const sh=comboShares(),tn=(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1];open('https://wa.me/?text='+encodeURIComponent(`${tn} ${fmt(fsize.W)} × ${fmt(fsize.H)} ft (on site photo)\n`+sh.map((x,k)=>`• ${x.it.code}${x.it.name?' '+x.it.name:''} – ${(window.lastAct||[])[k]??x.pc}%`).join('\n')+'\nAdvance laminates'),'_blank')};
+document.addEventListener('click',e=>{const z=e.target.closest('[data-site]');if(z){if(z.dataset.site==='codes'||z.dataset.site==='suggest'){siteNext=true;ezStart(z.dataset.site)}else siteOpen()}});
+let siteNext=false;
+
 /* browse */
 let bcat='All',blimit=60;
 function browseList(){const q=$('#q').value.trim().toLowerCase();return ITEMS.filter(x=>(bcat==='All'||x.cat===bcat)&&(!q||(x.code+' '+x.fins.join(' ')).toLowerCase().includes(q)||x.name.toLowerCase().includes(q)||x.line.toLowerCase().includes(q)))}
@@ -1445,9 +1532,9 @@ fetch('data.json').then(r=>r.json()).then(j=>{
   ALL=j.items.map((r,k)=>({k,code:r[0],name:r[1],cat:j.cats[r[2]],li:r[3],line:j.lines[r[3]],fin:r[4],a:r[5],p:r[6],pg:r[7],f:r.slice(8,14),h:r[14].match(/../g).map(x=>parseInt(x,16)/255),fins:r[15]?r[15].split(','):[]}));
   sel=new Set(store.get('cats',j.lines.map((_,i)=>i)));applyCats();
   renderMyCodes();setupDescribe();renderSlots();renderPresets();renderPcSet();catChips($('#findCats'),fcat);catChips($('#browseCats'),bcat);makeAll();renderBrowse();
-  const h=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy','room'].includes(h)?h:'home');
+  const h=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy','room','site'].includes(h)?h:'home');
   document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)show(g.dataset.go)});$('#bhome').onclick=()=>show('home');
-  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy','room'].includes(v)?v:'home')});
+  addEventListener('hashchange',()=>{const v=location.hash.slice(1);show(['combine','codes','find','browse','interior','photo','easy','room','site'].includes(v)?v:'home')});
 }).catch(()=>{$('#boards').textContent='Could not load the shade list. Please reload the page.'});
 }
 </script>
