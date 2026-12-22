@@ -46,6 +46,7 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 .nf{background:#fff4e0;border:1px solid #e7c58a;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:6px}
 #rcv{width:100%;display:block;border-radius:14px;margin-top:12px;background:#ddd;touch-action:manipulation;cursor:pointer}
 #rcmp{display:grid;gap:12px;margin-top:12px}@media(min-width:800px){#rcmp{grid-template-columns:repeat(3,minmax(0,1fr))}}#rcmp[hidden]{display:none}.rcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px}.rcard canvas{width:100%;border-radius:10px;display:block}.rcard p{margin:8px 2px;font-size:14px;line-height:1.4}.rcard button{width:100%}
+#areas .dn{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600}#areas .dn button{min-width:40px;min-height:40px;padding:0}
 #scv{width:100%;display:block;border-radius:12px;touch-action:none;margin-top:8px}#sleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#sleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#sleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#sleg small{display:block;color:var(--mute);font-size:13px}
 #rleg{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}#rleg li{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}#rleg .tile{width:52px;height:52px;border-radius:10px;flex:none}#rleg li{cursor:pointer}#rleg .rchg{flex:none;font-weight:700;color:var(--acc);font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:999px}#rleg b{font-size:16px}#rleg small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
 #rtabs .chip{min-height:46px;font-size:15px}
@@ -644,13 +645,13 @@ function renderPhotoUI(){$('#photoCombo').innerHTML=boards.map((b,i)=>`<option v
   $('#pbrush').innerHTML=its.map((it,i)=>`<button class="brush" data-i="${i}" aria-pressed="${i===pbr}"><span class="tile" style="${tileStyle(it)}"></span>${esc(it.code)}<small class="hint" style="margin:0;font-weight:500">${esc(short(it.cat))}</small></button>`).join('');
   $('#modeHelp').textContent=pmode==='quad'?'Tap the 4 corners of one surface: a shutter, bed back, cabinet door or wall panel. It fills with the shade, following the angle of the photo.':'Tap a surface once and similar colour around it fills. Good for odd shapes, but it can spread onto nearby parts, so Tap 4 corners gives cleaner results.';
   $('#tolBox').hidden=pmode!=='fill';
-  $('#areas').innerHTML=pregs.map((r,i)=>`<li><span class="tile" style="${tileStyle(its[r.s]||its[0])}"></span><b>Area ${i+1} · ${esc((its[r.s]||its[0]).code)}</b><button class="ghost" data-a="sw" data-i="${i}">Change shade</button><button class="ghost" data-a="del" data-i="${i}" aria-label="Remove area ${i+1}">×</button></li>`).join('');
+  $('#areas').innerHTML=pregs.map((r,i)=>`<li><span class="tile" style="${tileStyle(its[r.s]||its[0])}"></span><b>Area ${i+1} · ${esc((its[r.s]||its[0]).code)}</b>${r.t==='q'?`<span class="dn"><button class="ghost" data-a="dm" data-i="${i}" aria-label="Fewer doors">−</button>${r.n} door${r.n>1?'s':''}<button class="ghost" data-a="dp" data-i="${i}" aria-label="More doors">+</button></span>`:''}<button class="ghost" data-a="sw" data-i="${i}">Change shade</button><button class="ghost" data-a="del" data-i="${i}" aria-label="Remove area ${i+1}">×</button></li>`).join('');
   tip();if(pimg)prender()}
 function tip(){const t=$('#ptip');if(!pimg){t.hidden=true;return}t.hidden=false;t.textContent=pmode==='quad'?(ptaps.length?`Corner ${ptaps.length} of 4 marked. Tap the next corner.`:'Tap the first corner of a surface.'):'Tap a surface to fill it.'}
 $('#photoCombo').onchange=e=>{curCombo=+e.target.value;$('#comboPick').value=curCombo;renderPhotoUI()};
 $('#pbrush').onclick=e=>{const b=e.target.closest('.brush');if(!b)return;pbr=+b.dataset.i;renderPhotoUI()};
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{pmode=b.dataset.m;ptaps=[];document.querySelectorAll('[data-m]').forEach(c=>c.setAttribute('aria-pressed',c===b));renderPhotoUI()});
-$('#areas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.dataset.a==='del')pregs.splice(i,1);else pregs[i].s=(pregs[i].s+1)%pItems().length;renderPhotoUI()};
+$('#areas').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(b.dataset.a==='del')pregs.splice(i,1);else if(b.dataset.a==='dp')pregs[i].n=Math.min(12,pregs[i].n+1);else if(b.dataset.a==='dm')pregs[i].n=Math.max(1,pregs[i].n-1);else pregs[i].s=(pregs[i].s+1)%pItems().length;renderPhotoUI()};
 $('#pfile').onchange=e=>{const f=e.target.files[0];if(!f)return;loadImg(f,im=>{
   const s=1400/Math.max(im.width,im.height);PW2=Math.round(im.width*s);PH2=Math.round(im.height*s);
   const c=$('#pcv');c.width=PW2;c.height=PH2;c.style.maxWidth=`calc(80vh * ${(PW2/PH2).toFixed(4)})`;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,0,0,PW2,PH2);pbase=g.getImageData(0,0,PW2,PH2);pimg=im;
@@ -669,18 +670,23 @@ function homog(p){const [x0,y0]=p[0],[x1,y1]=p[1],[x2,y2]=p[2],[x3,y3]=p[3];
   const M=[a,b,c,d,e,f,g,hh,1];const A=M[4]*M[8]-M[5]*M[7],B=M[5]*M[6]-M[3]*M[8],C=M[3]*M[7]-M[4]*M[6],det=M[0]*A+M[1]*B+M[2]*C;
   return [A/det,(M[2]*M[7]-M[1]*M[8])/det,(M[1]*M[5]-M[2]*M[4])/det,B/det,(M[0]*M[8]-M[2]*M[6])/det,(M[2]*M[3]-M[0]*M[5])/det,C/det,(M[1]*M[6]-M[0]*M[7])/det,(M[0]*M[4]-M[1]*M[3])/det]}
 function orderPts(p){const cx=p.reduce((s,q)=>s+q[0],0)/4,cy=p.reduce((s,q)=>s+q[1],0)/4;const o=p.slice().sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));let k=0,m=1e9;o.forEach((q,i)=>{if(q[0]+q[1]<m){m=q[0]+q[1];k=i}});return o.slice(k).concat(o.slice(0,k))}
+function lightPlane(mask,box){const [x0,y0,x1,y1]=box;let n=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,sl=0,sxl=0,syl=0;
+  for(let y=y0;y<=y1;y+=2)for(let x=x0;x<=x1;x+=2){const i=y*PW2+x;if(!mask[i])continue;const l=pLb[i],X=(x-x0)/100,Y=(y-y0)/100;n++;sx+=X;sy+=Y;sxx+=X*X;syy+=Y*Y;sxy+=X*Y;sl+=l;sxl+=X*l;syl+=Y*l}
+  if(n<10)return null;const A=[[n,sx,sy],[sx,sxx,sxy],[sy,sxy,syy]],B=[sl,sxl,syl];
+  const det=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
+  const D0=det(A);if(Math.abs(D0)<1e-9)return null;const col=(k)=>A.map((r,i)=>r.map((v,j)=>j===k?B[i]:v));return [det(col(0))/D0,det(col(1))/D0,det(col(2))/D0,x0,y0]}
 function makeQuad(pts){const p=orderPts(pts),inv=homog(p),mask=new Uint8Array(PW2*PH2);let sum=0,c=0;
   const xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.max(0,Math.floor(Math.min(...xs))),x1=Math.min(PW2-1,Math.ceil(Math.max(...xs))),y0=Math.max(0,Math.floor(Math.min(...ys))),y1=Math.min(PH2-1,Math.ceil(Math.max(...ys)));
   const U=new Float32Array(PW2*PH2),V=new Float32Array(PW2*PH2);
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const w=inv[6]*x+inv[7]*y+inv[8],u=(inv[0]*x+inv[1]*y+inv[2])/w,v=(inv[3]*x+inv[4]*y+inv[5])/w;if(u>=0&&u<=1&&v>=0&&v<=1){const i=y*PW2+x;mask[i]=1;U[i]=u;V[i]=v;sum+=pLb[i];c++}}
   const len=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);const W=(len(p[0],p[1])+len(p[3],p[2]))/2,H=(len(p[0],p[3])+len(p[1],p[2]))/2;
-  return {t:'q',mask,U,V,W,H,meanL:sum/Math.max(1,c),s:pbr,box:[x0,y0,x1,y1],pts:p}}
+  return {t:'q',mask,U,V,W,H,meanL:sum/Math.max(1,c),s:pbr,box:[x0,y0,x1,y1],pts:p,n:1,pl:lightPlane(mask,[x0,y0,x1,y1])}}
 function makeFill(sx,sy){const n=PW2*PH2,mask=new Uint8Array(n),T=+$('#ptol').value,d=pbase.data,q=new Int32Array(n);let qh=0,qt=0,s0=sy*PW2+sx;
   const col=i=>[d[i*4],d[i*4+1],d[i*4+2]],c0=col(s0);mask[s0]=1;q[qt++]=s0;let sum=0,c=0,x0=sx,x1=sx,y0=sy,y1=sy;
   while(qh<qt){const i=q[qh++];sum+=pLb[i];c++;const x=i%PW2,y=(i-x)/PW2;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
     for(const j of [x>0?i-1:-1,x<PW2-1?i+1:-1,y>0?i-PW2:-1,y<PH2-1?i+PW2:-1]){if(j<0||mask[j])continue;const a=col(j),b=col(i);
       const ds=Math.hypot(a[0]-c0[0],a[1]-c0[1],a[2]-c0[2]),dn=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(ds<T*2.2&&dn<Math.max(4,T*0.5)){mask[j]=1;q[qt++]=j}}}
-  return {t:'f',mask,meanL:sum/Math.max(1,c),s:pbr,box:[x0,y0,x1,y1]}}
+  return {t:'f',mask,meanL:sum/Math.max(1,c),s:pbr,box:[x0,y0,x1,y1],pl:lightPlane(mask,[x0,y0,x1,y1])}}
 $('#pcv').onclick=e=>{if(!pimg)return;const r=e.target.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/r.width*PW2),y=Math.floor((e.clientY-r.top)/r.height*PH2);
   if(pmode==='fill'){pregs.push(makeFill(x,y));renderPhotoUI();return}
   ptaps.push([x,y]);if(ptaps.length===4){pregs.push(makeQuad(ptaps));ptaps=[]}renderPhotoUI()};
@@ -693,7 +699,8 @@ async function prender(){if(!pimg)return;const c=$('#pcv'),g=c.getContext('2d'),
       const sz=t.S*1.25,su=r.t==='q'?Math.max(1,r.W/sz):1,sv=r.t==='q'?Math.max(1,r.H/sz):1;
       for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*PW2+x;if(!r.mask[i])continue;let tx,ty;
         if(r.t==='q'){tx=Math.min(t.S-1,Math.floor(mir(r.U[i]*su)*t.S));ty=Math.min(t.S-1,Math.floor(mir(r.V[i]*sv)*t.S))}else{tx=Math.min(t.S-1,Math.floor(mir(x/S2)*t.S));ty=Math.min(t.S-1,Math.floor(mir(y/S2)*t.S))}
-        const ti=(ty*t.S+tx)*4;let f=pLb[i]/Math.max(5,r.meanL);f=0.35+0.65*Math.min(1.6,Math.max(0.45,f));
+        const ti=(ty*t.S+tx)*4;let f;if(r.pl){const lp=Math.max(5,r.pl[0]+r.pl[1]*(x-r.pl[3])/100+r.pl[2]*(y-r.pl[4])/100);f=lp/Math.max(5,r.meanL);f*=Math.pow(Math.min(1.5,Math.max(0.6,pLb[i]/lp)),0.18);f=0.42+0.58*Math.min(1.4,Math.max(0.55,f))}else{f=pLb[i]/Math.max(5,r.meanL);f=0.35+0.65*Math.min(1.6,Math.max(0.45,f))}
+        if(r.t==='q'&&r.n>1){const q=r.U[i]*r.n,k=Math.round(q);if(k>0&&k<r.n&&Math.abs(q-k)*r.W/r.n<Math.max(1.2,r.W/500))f*=0.35}
         o[i*4]=Math.min(255,t.d[ti]*f);o[i*4+1]=Math.min(255,t.d[ti+1]*f);o[i*4+2]=Math.min(255,t.d[ti+2]*f)}}}
   g.putImageData(out,0,0);
   g.fillStyle='#fff';g.strokeStyle='#17756a';g.lineWidth=3;const rr=Math.max(7,PW2/90);g.lineWidth=Math.max(3,PW2/300);for(const [x,y] of ptaps){g.beginPath();g.arc(x,y,rr,0,7);g.fill();g.stroke()}
