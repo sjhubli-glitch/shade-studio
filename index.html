@@ -36,6 +36,7 @@ nav{display:flex;gap:4px;overflow-x:auto}nav[hidden]{display:none}
 .hcard.big{min-height:0;flex-direction:row;align-items:center;gap:14px;padding:20px 18px;flex-wrap:wrap}.hcard.big .ic{font-size:40px}.hcard.big b{font-size:20px;flex:1;min-width:60%}.hcard.big span:last-child{flex-basis:100%;padding-left:54px;margin-top:-6px}
 .ez{max-width:620px;margin:0 auto}.ezstep{color:var(--acc);font-weight:800;margin:0 0 4px;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
 .eztiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:560px){.eztiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ezg{grid-column:1/-1;margin:10px 0 0;font-size:13px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}.ezg:first-child{margin-top:0}
 .eztile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:96px;border:2px solid var(--line);background:var(--panel);border-radius:14px;font:inherit;font-weight:700;font-size:15px;color:inherit;padding:8px;text-align:center}
 .eztile i{font-style:normal;font-size:30px}.eztile[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc);background:#eef7f5}
 .ezlooks{display:grid;gap:8px}.ezlook{display:flex;align-items:center;gap:12px;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;text-align:left;min-height:64px}
@@ -1173,7 +1174,11 @@ $('#wsave').onclick=async()=>{const c=document.createElement('canvas');c.width=1
 
 
 /* easy flow */
-const EZT=[['corner','Corner wardrobe (L)','📐'],['wardrobe','Wardrobe','🚪'],['wloft','Wardrobe + loft','🗄️'],['sliding','Sliding wardrobe','↔️'],['cot','Bed with back panel','🛏️'],['tv','TV unit','📺'],['kbase','Kitchen base','🍳'],['kwall','Kitchen wall unit','🧰'],['panel','Wall panel','🧱']];
+const EZG=[['Bedroom',[['corner','Corner wardrobe (L)','📐'],['wardrobe','Wardrobe','🚪'],['wloft','Wardrobe + loft','🗄️'],['sliding','Sliding wardrobe','↔️'],['cot','Bed with back panel','🛏️'],['dresser','Dressing table','🪞'],['study','Study table','✏️']]],
+ ['Living & dining',[['tv','TV unit','📺'],['crockery','Crockery unit','🍽️'],['shoe','Shoe rack','👟'],['book','Bookshelf / display','📚'],['mandir','Mandir unit','🪔'],['panel','Wall panel','🧱']]],
+ ['Kitchen',[['kbase','Kitchen base','🍳'],['kwall','Kitchen wall unit','🧰'],['ktall','Tall / pantry unit','🥫'],['#kplan','Full kitchen by room size','🏠']]],
+ ['Complete sets',[['bedset','Bedroom set','🛌'],['livset','Living room set','🛋️'],['kitset','Kitchen set','🍲']]]];
+const EZT=EZG.flatMap(g=>g[1]).filter(t=>!t[0].startsWith('#'));
 const EZL=[['Wooden + plain',['Wooden','Matt Plain','None']],['Wooden + glossy',['Wooden','Glossy Plain','None']],['Wooden + 2 plains',['Wooden','Matt Plain','Glossy Plain']],['Only wooden',['Wooden','None','None']],['Only plain',['Matt Plain','None','None']],['Stone + wooden',['Stone','Wooden','None']],['Flute panel + plain',['Flute','Matt Plain','None']],['Any 2 shades',['Any','Any','None']]];
 const EZC=[['All catalogues',null],['1mm Laminate',['1mm Laminate']],['0.8mm Omega',['Omega 0.8mm']],['Acrylic / PU',['Acrylic & PU Laminate']]];
 const FLUTEL=['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X4','Flawless Flutes X5','Flawless Flutes XL1','Flawless Flutes XL2','XDPC Wall Panel'];
@@ -1186,8 +1191,8 @@ function eGo(n){if(n===3&&siteNext){eStep=3;['es1','es2','es3'].forEach((id,i)=>
   return eGo2(n)}
 function eGo2(n){eStep=n;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#ezStep').textContent=`Step ${n} of 3`;$('#btitle').textContent=em==='codes'?'I have shade codes':'Suggest shades';
   if(n===1)eR1();if(n===2)eR2();if(n===3)eApply();scrollTo(0,0)}
-function eR1(){$('#ezT').innerHTML=EZT.map(([k,n,i])=>`<button class="eztile" data-t="${k}" aria-pressed="${k===eT}"><i>${i}</i>${n}</button>`).join('');eSize(false)}
-function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];const C=eT==='corner';$('#edW').hidden=!C;$('#eloftL').hidden=!C;if(C){$('#ed').value=(sv.cornerSide||8)}
+function eR1(){$('#ezT').innerHTML=EZG.map(([g,l])=>`<p class="ezg">${g}</p>`+l.map(([k,n,i])=>k==='#kplan'?`<button class="eztile" data-kplan="1"><i>${i}</i>${n}</button>`:`<button class="eztile" data-t="${k}" aria-pressed="${k===eT}"><i>${i}</i>${n}</button>`).join('')).join('');eSize(false)}
+function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];const C=eT==='corner',d0=FDEF[eT]||[7,7];$('#ew').parentElement.hidden=!d0[0];$('#eh').parentElement.hidden=!d0[1];document.querySelector('#es1 .nums').previousElementSibling.hidden=!d0[0]&&!d0[1];$('#edW').hidden=!C;$('#eloftL').hidden=!C;if(C){$('#ed').value=(sv.cornerSide||8)}
   $('#ewL').textContent=eT==='corner'?'Back wall (ft)':eT==='cot'?'Bed width (ft)':['kbase','kwall'].includes(eT)?'Kitchen length (ft)':'Width (ft)';$('#ehL').textContent=eT==='cot'?'Wall panel height (ft)':eT==='panel'?'Wall height (ft)':'Height (ft)'}
 $('#ezT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;eT=b.dataset.t;store.set('eT',eT);eR1();eSize(false)};
 $('#ed').onchange=()=>{const sv=store.get('eSize',{});sv.cornerSide=+$('#ed').value||8;store.set('eSize',sv)};
@@ -1224,9 +1229,9 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-ez]');if(z
 const RW=1400,RH=1050,CAM0={x:6,y:4.6,z:19,f:1300,cx:700,cy:520},CAM=Object.assign({},CAM0);
 const prj=(X,Y,Z)=>{const d=CAM.z-Z;return [CAM.cx+CAM.f*(X-CAM.x)/d,CAM.cy-CAM.f*(Y-CAM.y)/d]};
 const PAINTS=[['Warm white','#efe9df'],['Linen','#e6dccb'],['Greige','#cfc6b8'],['Sage','#b9c3ad'],['Dusty blue','#aebdc9'],['Blush','#e3c9bf'],['Terracotta','#c98f72'],['Charcoal','#5d5d5f']];
-const RLAB={cfr:'Side panels & frame',loft:'Loft',wsh:'Wardrobe shutters',wfr:'Wardrobe frame & loft',panel:'Wall panel',back:'Bed backrest',bed:'Bed',side:'Side tables',dress:'Dressing unit',tvp:'Panel behind TV',unit:'TV unit',tall:'Crockery / tall unit',louv:'Louvers partition',shelf:'Wall shelves',ctab:'Centre table',base:'Kitchen base shutters',wall:'Kitchen wall units',ktall:'Kitchen tall unit',island:'Breakfast counter',mbase:'Mandir base',mpanel:'Mandir back panel',mframe:'Mandir frame',desk:'Study table',kshelf:'Study shelves',kbed:'Kids bed',cred:'Office storage',otab:'Office table',oshelf:'Bookshelf',cbase:'Crockery base',cframe:'Crockery glass unit',dtab:'Dining table',paint:'Wall paint',floor:'Floor'};
+const RLAB={shoe:'Shoe cabinet',bench:'Bench',isl:'Island drawers',van:'Vanity',mcab:'Mirror & tall cabinet',cfr:'Side panels & frame',loft:'Loft',wsh:'Wardrobe shutters',wfr:'Wardrobe frame & loft',panel:'Wall panel',back:'Bed backrest',bed:'Bed',side:'Side tables',dress:'Dressing unit',tvp:'Panel behind TV',unit:'TV unit',tall:'Crockery / tall unit',louv:'Louvers partition',shelf:'Wall shelves',ctab:'Centre table',base:'Kitchen base shutters',wall:'Kitchen wall units',ktall:'Kitchen tall unit',island:'Breakfast counter',mbase:'Mandir base',mpanel:'Mandir back panel',mframe:'Mandir frame',desk:'Study table',kshelf:'Study shelves',kbed:'Kids bed',cred:'Office storage',otab:'Office table',oshelf:'Bookshelf',cbase:'Crockery base',cframe:'Crockery glass unit',dtab:'Dining table',paint:'Wall paint',floor:'Floor'};
 // which shade of the combination each area takes first: numbers = order in non-flute list, 'F' = flute/louver shade
-const RPREF={mycorner:{wsh:[0],loft:[1,0],cfr:[1,0]},mykitchen:{base:[0],wall:[1,0],loft:[1,0],ktall:[0]},bedroom:{wsh:[0],wfr:[1,0],panel:['F',1,0],back:[2,0,1],bed:[1,0],side:[1,0],dress:[1,0]},
+const RPREF={foyer:{shoe:[0],panel:['F',1,0],bench:[1,0]},walkin:{wsh:[0],wfr:[1,0],isl:[1,0]},pkitchen:{base:[0],wall:[1,0],ktall:[2,1,0]},vanity:{van:[0],mcab:[1,0]},guest:{wsh:[0],wfr:[1,0],panel:['F',1,0],back:[2,0,1],bed:[1,0],side:[1,0],desk:[1,0]},mycorner:{wsh:[0],loft:[1,0],cfr:[1,0]},mykitchen:{base:[0],wall:[1,0],loft:[1,0],ktall:[0]},bedroom:{wsh:[0],wfr:[1,0],panel:['F',1,0],back:[2,0,1],bed:[1,0],side:[1,0],dress:[1,0]},
  living:{panel:['F',1,0],tvp:[0],unit:[1,0],tall:[2,0,1],louv:['F',2,1,0],shelf:[1,0],ctab:[1,0]},
  kitchen:{base:[0],wall:[1,0],ktall:[2,1,0],island:[1,0]},
  mandir:{mbase:[0],mpanel:['F',1,0],mframe:[1,0]},
@@ -1352,7 +1357,66 @@ const ROOMS={
   {bowl:[6,2.5,5.0]}
  ],win:{wall:'l',z0:2.0,z1:6.0,y0:2.8,y1:7.6}}
 };
-const RNAMES={bedroom:'Bedroom',living:'TV unit',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining'};
+ROOMS.guest={floor:'wood',paint:'#e4e0d8',items:[
+  {b:[2.8,9.2,0,8.2,0,0.08],f:'g:panel',cove:1},
+  {b:[3.6,8.4,1.4,4.0,0.08,0.4],f:'g:back',doors:{n:2,face:'f',hand:'none',cush:1}},
+  {sh:[1.6,10.4,0.1,6.8]},
+  {b:[1.7,3.3,0,1.6,0.08,1.5],f:'g:side',s:'g:side',t:'g:side',doors:{rows:[0.5],face:'f',hand:'gola'}},
+  {b:[8.7,10.3,0,1.6,0.08,1.5],f:'g:side',s:'g:side',t:'g:side',doors:{rows:[0.5],face:'f',hand:'gola'}},
+  {lamp:[2.5,1.6,0.8]},{lamp:[9.5,1.6,0.8]},
+  {sh:[10.0,12,4.6,7.2]},
+  {b:[10.0,12,2.45,2.6,4.6,7.2],l:'g:desk',t:'g:desk',f:'g:desk'},{b:[10.0,10.2,0,2.45,4.6,7.2],l:'g:desk',f:'g:desk'},
+  {b:[10.4,12,4.6,4.72,4.8,7.0],l:'g:desk',b2:'g:desk',t:'g:desk',f:'g:desk'},{books:[10.6,4.72,5.6]},
+  {b:[3.5,8.5,0.25,1.3,0.4,6.7],f:'g:bed',s:'g:bed',t:'#d9d3c8'},
+  {b:[3.65,8.35,1.3,1.95,0.5,6.6],f:'#f3f0ea',s:'#ebe6dc',t:'#faf8f4'},
+  {b:[4.0,5.8,1.95,2.5,0.6,1.6],f:'#ffffff',s:'#f0ede6',t:'#fbfaf7'},{b:[6.2,8.0,1.95,2.5,0.6,1.6],f:'#ffffff',s:'#f0ede6',t:'#fbfaf7'},
+  {b:[3.6,8.4,1.32,2.0,3.4,6.68],f:'#c9b48a',s:'#bba67c',t:'#d6c298'},
+  {sh:[0,2.1,1.6,6.4]},{b:[0,2.0,0,0.3,1.65,6.35],r:'#3a3633',f:'#3a3633'},
+  {b:[0,2.05,0.3,8.7,1.6,6.4],r:'g:wsh',f:'g:wfr',doors:{n:2,face:'r',hand:'bar'}}
+ ],win:null};
+ROOMS.walkin={floor:'wood',paint:'#ebe6de',items:[
+  {sh:[0,12,0,2.0]},
+  {b:[0,12,0,8.7,0,1.9],f:'g:wsh',doors:{n:6,face:'f',hand:'bar',glass:1}},
+  {sh:[0,2.0,1.9,7.6]},{b:[0,1.9,0,8.7,1.9,7.6],r:'g:wsh',f:'g:wfr',doors:{n:3,face:'r',hand:'bar'}},
+  {sh:[10.0,12,1.9,7.6]},{b:[10.1,12,0,8.7,1.9,7.6],l:'g:wsh',f:'g:wfr',doors:{n:3,face:'l',hand:'bar'}},
+  {sh:[4.2,7.8,3.4,5.6]},{b:[4.2,7.8,0,2.8,3.4,5.6],f:'g:isl',s:'g:isl',t:'#efece8',doors:{n:2,rows:[0.33,0.66],face:'f',hand:'gola'}},
+  {pend:[5.2,7.6,4.5]},{pend:[6.8,7.6,4.5]},{rug:[3.4,8.6,2.8,7.4,'#d8d0c4']}
+ ],win:null};
+ROOMS.foyer={floor:'tile',paint:'#e8e3da',items:[
+  {b:[3.0,9.0,0,8.6,0,0.08],f:'g:panel',cove:1},
+  {bmirror:[4.6,7.4,3.6,7.4,0.1]},
+  {sh:[3.4,8.6,0.1,1.5]},{b:[3.4,8.6,0.6,2.6,0.08,1.4],f:'g:shoe',s:'g:shoe',t:'g:shoe',b2:'g:shoe',doors:{n:3,face:'f',hand:'gola'}},
+  {vase:[4.0,2.6,0.8]},
+  {sh:[0,1.5,2.0,5.5]},{b:[0,1.4,0,7.6,2.0,5.5],r:'g:shoe',f:'g:shoe',doors:{n:2,face:'r',hand:'bar'}},
+  {sh:[10.5,12,4.0,6.5]},{b:[10.5,12,0,1.5,4.0,6.5],l:'g:bench',t:'g:bench',f:'g:bench'},
+  {plant:[10.6,0,2.0]}
+ ],win:null};
+ROOMS.pkitchen={W:12,floor:'tile',paint:'#ece8e1',items:[
+  {tilewall:[0,12,2.95,4.7]},
+  {sh:[0,2.0,0,7.6]},{b:[0,1.95,0,0.35,0,7.6],r:'#2a2826',f:'#2a2826'},
+  {b:[0,2.0,0.35,2.8,0,7.6],r:'g:base',f:'g:base',t:'#d7d4cf',doors:{n:4,face:'r',hand:'gola'}},
+  {b:[0,2.12,2.8,2.95,0,7.7],r:'#1b1b1d',f:'#1b1b1d',t:'#26262a'},
+  {hobL:[0.3,1.7,2.95,3.0,4.6]},{hoodL:[2.8,4.8,5.1]},
+  {b:[0,1.15,4.7,7.6,0,2.75],r:'g:wall',b2:'g:wall',f:'g:wall',doors:{n:2,face:'r',hand:'none'}},
+  {b:[0,1.15,4.7,7.6,4.85,7.6],r:'g:wall',b2:'g:wall',f:'g:wall',doors:{n:2,face:'r',hand:'none'}},
+  {sh:[10.0,12,0,5.4]},{b:[10.05,12,0,0.35,0,5.4],l:'#2a2826',f:'#2a2826'},
+  {b:[10.0,12,0.35,2.8,0,5.4],l:'g:base',f:'g:base',t:'#d7d4cf',doors:{n:3,face:'l',hand:'gola'}},
+  {b:[9.88,12,2.8,2.95,0,5.4],l:'#1b1b1d',f:'#1b1b1d',t:'#26262a'},
+  {b:[10.85,12,4.7,7.6,0,5.4],l:'g:wall',b2:'g:wall',f:'g:wall',doors:{n:3,face:'l',hand:'none',glass:1}},
+  {sh:[9.9,12,5.4,7.6]},{b:[9.9,12,0,8.6,5.4,7.6],l:'g:ktall',f:'g:ktall',doors:{n:1,rows:[0.22,0.62],face:'l',hand:'bar'}},
+  {pend:[6,7.4,4.0]}
+ ],win:{wall:'b',x0:4.2,x1:7.8,y0:3.2,y1:7.2}};
+ROOMS.vanity={floor:'tile',paint:'#e9e7e3',items:[
+  {tilewall:[0,12,0,9]},
+  {sh:[3.5,8.5,0.1,1.9]},
+  {b:[3.5,8.5,1.2,2.7,0.05,1.8],f:'g:van',s:'g:van',b2:'g:van',doors:{n:2,face:'f',hand:'gola'}},
+  {b:[3.4,8.6,2.7,2.85,0.05,1.9],f:'#eceae6',t:'#f4f2ef',s:'#e2e0dc'},
+  {sink:[5.2,6.8,2.85,0.4,1.4]},
+  {b:[4.2,7.8,4.0,7.0,0.05,0.5],f:'g:mcab',s:'g:mcab',b2:'g:mcab'},{bmirror:[4.4,7.6,4.2,6.8,0.52]},
+  {sh:[8.9,10.2,0.1,1.3]},{b:[8.9,10.2,0,7.6,0.05,1.2],f:'g:mcab',s:'g:mcab',doors:{n:1,face:'f',hand:'bar'}},
+  {pend:[4.6,7.6,1.2]},{pend:[7.4,7.6,1.2]},{plant:[2.2,0,1.6]}
+ ],win:null};
+const RNAMES={guest:'Guest bedroom',walkin:'Walk-in wardrobe',foyer:'Foyer / entrance',pkitchen:'Parallel kitchen',vanity:'Bathroom vanity',bedroom:'Bedroom',living:'TV unit',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining'};
 const isGloss=it=>it&&(it.cat==='Glossy Plain'||/\b(DG|SG|TG|SPK|GLR|MF)\b/.test(it.code)||/acrylic/i.test(it.line||''));
 
 const SC=z=>CAM.f/(CAM.z-z);
@@ -1377,6 +1441,7 @@ function lightRoom(g,R,back,lw,rw,fl){const RWd=R.W||12;
 async function rSpecial(g,o){
   if(o.hobL){const [x0,x1,y,z0,z1]=o.hobL;pathPoly(g,[prj(x0,y+0.01,z0),prj(x1,y+0.01,z0),prj(x1,y+0.01,z1),prj(x0,y+0.01,z1)]);g.fillStyle='#0e0f11';g.fill();for(const zz of [z0+0.45,z1-0.45]){const c=prj((x0+x1)/2,y+0.02,zz),s=SC(zz);g.strokeStyle='rgba(200,200,200,.5)';g.lineWidth=2;g.beginPath();g.ellipse(c[0],c[1],s*0.3,s*0.12,0,0,7);g.stroke()}return true}
   if(o.hoodL){const [z0,z1,y]=o.hoodL;const F=face3([0.02,y+0.8,z0],[0,0,1],[0,-1,0],z1-z0,0.8);const q=quad(F),a=prj(1.3,y,z0),b=prj(1.3,y,z1),c=prj(1.3,y+0.8,z1),d=prj(1.3,y+0.8,z0);const hg=g.createLinearGradient(a[0],a[1],c[0],c[1]);hg.addColorStop(0,'#2a2c30');hg.addColorStop(0.5,'#4a4e54');hg.addColorStop(1,'#1d1f22');pathPoly(g,[a,b,c,d]);g.fillStyle=hg;g.fill();const t1=prj(0.6,9.5,z0+0.6),t2=prj(0.6,9.5,z1-0.6);pathPoly(g,[d,c,prj(0.6,y+0.8,z1-0.6),t2,t1,prj(0.6,y+0.8,z0+0.6)]);g.fillStyle='#34373c';g.fill();return true}
+  if(o.bmirror){const [x0,x1,y0,y1,z]=o.bmirror,F=face3([x0,y1,z],[1,0,0],[0,-1,0],x1-x0,y1-y0),q=quad(F),gr=g.createLinearGradient(q[0][0],q[0][1],q[2][0],q[2][1]);gr.addColorStop(0,'#cfd8dd');gr.addColorStop(0.42,'#f1f4f6');gr.addColorStop(0.55,'#b7c2c8');gr.addColorStop(1,'#dbe2e5');pathPoly(g,q);g.fillStyle=gr;g.fill();g.lineWidth=5;g.strokeStyle='#8c8c8c';pathPoly(g,q);g.stroke();return true}
   if(o.mirror){const [wall,z0,z1,y0,y1]=o.mirror,X=wall==='r'?11.98:0.02,F=wall==='r'?face3([X,y1,z0],[0,0,1],[0,-1,0],z1-z0,y1-y0):face3([X,y1,z1],[0,0,-1],[0,-1,0],z1-z0,y1-y0);
     const q=quad(F),gr=g.createLinearGradient(q[0][0],q[0][1],q[2][0],q[2][1]);gr.addColorStop(0,'#cfd8dd');gr.addColorStop(0.4,'#eef2f4');gr.addColorStop(0.55,'#b9c4ca');gr.addColorStop(1,'#dde4e7');pathPoly(g,q);g.fillStyle=gr;g.fill();g.lineWidth=6;g.strokeStyle='#b49a6a';pathPoly(g,q);g.stroke();return true}
   if(o.vase){const [x,y,z]=o.vase,b=prj(x,y,z),s=SC(z);g.fillStyle='#e9e3d8';g.beginPath();g.ellipse(b[0],b[1]-s*0.35,s*0.18,s*0.35,0,0,7);g.fill();g.strokeStyle='#7a6a55';g.lineWidth=2;g.beginPath();g.moveTo(b[0],b[1]-s*0.6);g.lineTo(b[0]-s*0.15,b[1]-s*1.2);g.moveTo(b[0],b[1]-s*0.6);g.lineTo(b[0]+s*0.12,b[1]-s*1.1);g.stroke();return true}
@@ -1525,7 +1590,7 @@ function rList(q){const cur=gname=>rSel[gname];const g=rSheetG,it=g==='floor'?rF
   $('#rsList').innerHTML=pool.length?pool.map(x=>`<button class="rsw${x===it?' on':''}" data-k="${x.k}"><i class="tile" style="${tileStyle(x)}"></i><span><b>${esc(x.code)}</b> ${esc(x.name||short(x.cat))}</span></button>`).join(''):`<p class="hint">No shade with that code. Check the number on the sample.</p>`}
 function rClose(){const S=$('#rsheet');S.classList.remove('on');setTimeout(()=>S.hidden=true,200)}
 const rdE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-const RICON={bedroom:'🛏️',living:'📺',kitchen:'🍳',mandir:'🪔',kids:'🧸',office:'💼',dining:'🍽️'};
+const RICON={guest:'🛌',walkin:'👔',foyer:'🚪',pkitchen:'🥘',vanity:'🚿',bedroom:'🛏️',living:'📺',kitchen:'🍳',mandir:'🪔',kids:'🧸',office:'💼',dining:'🍽️'};
 function rNormal(){$('#kpBox').hidden=true;$('#rtabs').hidden=false;$('#rCmp').hidden=false;$('#rcv').hidden=false;$('#rhint').hidden=false}
 function rRender(){$('#rtabs').innerHTML=Object.keys(ROOMS).filter(k=>!k.startsWith('my')).map(k=>`<button class="chip" data-room="${k}">${RICON[k]} ${RNAMES[k]}</button>`).join('');document.querySelectorAll('#rtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===rKind));rDraw()}
 function roomOpen(kind){rNormal();if(rKind==='mykitchen')rKind='kitchen';rKind=kind||rKind;rDefault();show('room');rRender()}
@@ -1553,7 +1618,7 @@ $('#rSave').onclick=async()=>{const c=document.createElement('canvas');c.width=R
   const pad=18,h=70;g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,RH-h,RW,h);g.font='600 26px system-ui,sans-serif';g.fillStyle='#222';g.fillText(its.map(x=>x.code).join('  ·  ')+'   —  Advance laminates',pad,RH-h/2+9);
   c.toBlob(b=>showImage(b,'Room view','room-'+rKind+'.png'),'image/png')};
 $('#rWa').onclick=()=>{const R=RPREF[rKind],lines=Object.keys(R).filter(k=>rSel[k]).map(k=>`• ${RLAB[k]}: ${rSel[k].code}${rSel[k].name?' '+rSel[k].name:''}`);
-  open('https://wa.me/?text='+encodeURIComponent(({bedroom:'Bedroom',living:'TV unit / living room',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining',mykitchen:'My kitchen',mycorner:'Corner wardrobe'})[rKind]+' shades\n'+lines.join('\n')+'\nAdvance laminates'),'_blank')};
+  open('https://wa.me/?text='+encodeURIComponent(({guest:'Guest bedroom',walkin:'Walk-in wardrobe',foyer:'Foyer',pkitchen:'Parallel kitchen',vanity:'Bathroom vanity',bedroom:'Bedroom',living:'TV unit / living room',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining',mykitchen:'My kitchen',mycorner:'Corner wardrobe'})[rKind]+' shades\n'+lines.join('\n')+'\nAdvance laminates'),'_blank')};
 $('#rBack').onclick=()=>history.length>1&&rFrom?show(rFrom):show('home');
 let rFrom=null;
 document.addEventListener('click',e=>{const z=e.target.closest('[data-room-open]');if(z){rFrom=$('#v-easy').hidden?'home':'easy';roomOpen(z.dataset.roomOpen==='auto'?({cot:'bedroom',wardrobe:'bedroom',wloft:'bedroom',sliding:'bedroom',panel:'bedroom',tv:'living',kbase:'kitchen',kwall:'kitchen'})[eT]||'bedroom':z.dataset.roomOpen)}});
