@@ -634,7 +634,14 @@ function card(x,top=''){return `<button class="card" data-k="${x.k}"><span class
 function catChips(el,cur){el.innerHTML=['All',...D.cats].map(c=>`<button class="chip" data-c="${c}" aria-pressed="${c===cur}">${c==='All'?'All looks':short(c)}</button>`).join('')}
 $('#findCats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fcat=b.dataset.c;catChips($('#findCats'),fcat);renderMatches()};
 $('#matches').onclick=e=>{const c=e.target.closest('.card');if(c)openShade(ALL[c.dataset.k])};
-function loadImg(f,cb){const im=new Image();im.onload=()=>cb(im);im.src=URL.createObjectURL(f)}
+function trimBorders(im){// cut black/flat bars (phone screenshots) around a photo
+  const S=200,k=Math.min(1,S/Math.max(im.width,im.height)),w=Math.max(8,Math.round(im.width*k)),h=Math.max(8,Math.round(im.height*k)),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);const d=g.getImageData(0,0,w,h).data;
+  const flat=(i)=>{const r=d[i],gg=d[i+1],b=d[i+2];return (r<28&&gg<28&&b<28)||(r>246&&gg>246&&b>246)};
+  const rowFlat=y=>{let n=0;for(let x=0;x<w;x++)if(flat((y*w+x)*4))n++;return n/w>0.9},colFlat=(x,y0,y1)=>{let n=0;for(let y=y0;y<=y1;y++)if(flat((y*w+x)*4))n++;return n/(y1-y0+1)>0.9};
+  let y0=0,y1=h-1,best=0;{let s=-1,gap=0;for(let y=0;y<=h;y++){const c=y<h&&!rowFlat(y);if(c){if(s<0)s=y;gap=0}else if(s>=0){gap++;if(gap>1||y===h){const e=y-gap;if(e-s+1>best){best=e-s+1;y0=s;y1=e}s=-1;gap=0}}}}let x0=0,x1=w-1;while(x0<w-1&&colFlat(x0,y0,y1))x0++;while(x1>x0&&colFlat(x1,y0,y1))x1--;
+  if((x1-x0+1)*(y1-y0+1)>0.92*w*h||(x1-x0)<w*0.2||(y1-y0)<h*0.15)return im;
+  const X0=Math.floor(x0/k)+2,Y0=Math.floor(y0/k)+2,X1=Math.ceil((x1+1)/k)-2,Y1=Math.ceil((y1+1)/k)-2,o=document.createElement('canvas');o.width=X1-X0;o.height=Y1-Y0;o.getContext('2d').drawImage(im,X0,Y0,o.width,o.height,0,0,o.width,o.height);o.trimmed=true;return o}
+function loadImg(f,cb){const im=new Image();im.onload=()=>cb(trimBorders(im));im.src=URL.createObjectURL(f)}
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;loadImg(f,im=>{fimg=im;$('#findgrid').hidden=false;$('#pick').hidden=false;$('#whole').hidden=$('#part').hidden=false;fDraw();crop=autoCrop();measure();$('#pick').scrollIntoView({behavior:'smooth',block:'start'})});e.target.value=''};
 let crop={x:.05,y:.05,w:.9,h:.9},fdrag=null;
 function rgb2lab(r,g,b){const lin=v=>(v/=255)>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92,fn=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;const R=lin(r),G=lin(g),B=lin(b);const X=(R*0.4124+G*0.3576+B*0.1805)/0.95047,Y=R*0.2126+G*0.7152+B*0.0722,Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;const fx=fn(X),fy=fn(Y),fz=fn(Z);return [116*fy-16,500*(fx-fy),200*(fy-fz)]}
