@@ -215,7 +215,8 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <p class="step">What are you making?</p>
 <div class="eztiles" id="ezT"></div>
 <p class="step">Size</p>
-<div class="nums"><div><label class="ezl" for="ew" id="ewL">Width (ft)</label><input class="num" id="ew" type="number" inputmode="decimal" min="2" max="40" step="0.5"></div><div><label class="ezl" for="eh" id="ehL">Height (ft)</label><input class="num" id="eh" type="number" inputmode="decimal" min="1" max="14" step="0.5"></div></div>
+<div class="nums"><div><label class="ezl" for="ew" id="ewL">Width (ft)</label><input class="num" id="ew" type="number" inputmode="decimal" min="2" max="40" step="0.5"></div><div><label class="ezl" for="eh" id="ehL">Height (ft)</label><input class="num" id="eh" type="number" inputmode="decimal" min="1" max="14" step="0.5"></div><div id="edW" hidden><label class="ezl" for="ed">Side wall (ft)</label><input class="num" id="ed" type="number" inputmode="decimal" min="3" max="20" step="0.5"></div></div>
+<label class="hint" id="eloftL" hidden style="display:flex;gap:8px;align-items:center;margin:10px 0 0"><input type="checkbox" id="eloft" checked style="width:20px;height:20px;accent-color:var(--acc)"> Loft on top (from 7 ft to the ceiling)</label>
 <button class="go wide" id="ez1n">Next</button>
 </div>
 <div id="es2" hidden>
@@ -912,7 +913,7 @@ const FGLASS=[['auto','Auto'],['none','No glass'],['frosted','Frosted'],['tinted
 const FPROF=[['black','Black'],['gold','Gold'],['silver','Silver']];
 const PCOL={black:'#202224',gold:'#b8913a',silver:'#b7bbc0'};
 // [width, height] in ft, from common Indian sizes
-const FDEF={wardrobe:[7,7],sliding:[7,8],wloft:[7,10],cot:[6,8],dresser:[3,7],study:[4.5,7],tv:[7,7],crockery:[4,7],shoe:[3.5,3.5],book:[3,7],mandir:[3,6],panel:[10,9],kbase:[10,2.9],kwall:[10,2.5],ktall:[2,7],bedset:[0,0],livset:[0,0],kitset:[10,0]};
+const FDEF={corner:[10,9.5],wardrobe:[7,7],sliding:[7,8],wloft:[7,10],cot:[6,8],dresser:[3,7],study:[4.5,7],tv:[7,7],crockery:[4,7],shoe:[3.5,3.5],book:[3,7],mandir:[3,6],panel:[10,9],kbase:[10,2.9],kwall:[10,2.5],ktall:[2,7],bedset:[0,0],livset:[0,0],kitset:[10,0]};
 const FNOTE={wardrobe:'Usual size 7–8 ft high and about 2 ft deep.',sliding:'Sliding panels on a top track, usually 2 or 3 panels.',wloft:'Loft above a 7 ft wardrobe, up to the ceiling.',cot:'Backrest behind the bed and a wall panel from floor to the height you give, with 1.5 ft side tables. The wall panel takes the flute shade when the combination has one.',dresser:'Mirror panel with a drawer unit below.',study:'Desk about 2.5 ft high with a drawer unit and a wall cabinet above.',tv:'Wall panel with a low console of about 1.3 ft.',crockery:'Base cabinet, open serving counter, and glass display above.',shoe:'Flap doors, about 3–4 ft high.',book:'Open shelves above, closed cabinet below.',mandir:'Arch opening with a base cabinet for puja items.',panel:'Full wall cladding, width and height of the wall.',kbase:'Counter height about 2.9 ft (34–36 in).',kwall:'Wall cabinets usually 2–3 ft high.',ktall:'Full-height pantry or fridge unit.',bedset:'Wardrobe 7 × 7 ft, cot 6 ft with side tables, TV unit 6 × 7 ft.',livset:'TV unit 7 × 7 ft, crockery unit 4 × 7 ft, shoe rack 3.5 × 3.5 ft.',kitset:'Wall unit 2.5 ft and base unit 2.9 ft with wall tiles between, plus a tall unit.'};
 const GNAME={WP:'Wall panel behind bed',WB:'Backrest',WF:'Feature wall (flute)',WL:'Feature strip (louvers)',WS:'Wall panel',WO:'Wall panel',WC:'Centre wall panel',P:'Back / wall panel',O:'Shutters',C:'Centre shutters',S:'Shutters',F:'Frame & skirting',L:'Loft',D:'Drawers',dA:'Diagonal halves',dB:'Other diagonal halves',bT:'Top band',bB:'Lower part',A0:'Alternate shutters',A1:'Other shutters',BB:'Bed box',ST:'Side tables',P:'Back / wall panel',T:'Tops & shelves'};
 const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(1);
@@ -1172,7 +1173,7 @@ $('#wsave').onclick=async()=>{const c=document.createElement('canvas');c.width=1
 
 
 /* easy flow */
-const EZT=[['wardrobe','Wardrobe','🚪'],['wloft','Wardrobe + loft','🗄️'],['sliding','Sliding wardrobe','↔️'],['cot','Bed with back panel','🛏️'],['tv','TV unit','📺'],['kbase','Kitchen base','🍳'],['kwall','Kitchen wall unit','🧰'],['panel','Wall panel','🧱']];
+const EZT=[['corner','Corner wardrobe (L)','📐'],['wardrobe','Wardrobe','🚪'],['wloft','Wardrobe + loft','🗄️'],['sliding','Sliding wardrobe','↔️'],['cot','Bed with back panel','🛏️'],['tv','TV unit','📺'],['kbase','Kitchen base','🍳'],['kwall','Kitchen wall unit','🧰'],['panel','Wall panel','🧱']];
 const EZL=[['Wooden + plain',['Wooden','Matt Plain','None']],['Wooden + glossy',['Wooden','Glossy Plain','None']],['Wooden + 2 plains',['Wooden','Matt Plain','Glossy Plain']],['Only wooden',['Wooden','None','None']],['Only plain',['Matt Plain','None','None']],['Stone + wooden',['Stone','Wooden','None']],['Flute panel + plain',['Flute','Matt Plain','None']],['Any 2 shades',['Any','Any','None']]];
 const EZC=[['All catalogues',null],['1mm Laminate',['1mm Laminate']],['0.8mm Omega',['Omega 0.8mm']],['Acrylic / PU',['Acrylic & PU Laminate']]];
 const FLUTEL=['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X4','Flawless Flutes X5','Flawless Flutes XL1','Flawless Flutes XL2','XDPC Wall Panel'];
@@ -1186,9 +1187,10 @@ function eGo(n){if(n===3&&siteNext){eStep=3;['es1','es2','es3'].forEach((id,i)=>
 function eGo2(n){eStep=n;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i+1!==n);$('#ezStep').textContent=`Step ${n} of 3`;$('#btitle').textContent=em==='codes'?'I have shade codes':'Suggest shades';
   if(n===1)eR1();if(n===2)eR2();if(n===3)eApply();scrollTo(0,0)}
 function eR1(){$('#ezT').innerHTML=EZT.map(([k,n,i])=>`<button class="eztile" data-t="${k}" aria-pressed="${k===eT}"><i>${i}</i>${n}</button>`).join('');eSize(false)}
-function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];
-  $('#ewL').textContent=eT==='cot'?'Bed width (ft)':['kbase','kwall'].includes(eT)?'Kitchen length (ft)':'Width (ft)';$('#ehL').textContent=eT==='cot'?'Wall panel height (ft)':eT==='panel'?'Wall height (ft)':'Height (ft)'}
+function eSize(reset){const d=FDEF[eT];const sv=store.get('eSize',{});const v=(!reset&&sv[eT])||d;$('#ew').value=v[0];$('#eh').value=v[1];const C=eT==='corner';$('#edW').hidden=!C;$('#eloftL').hidden=!C;if(C){$('#ed').value=(sv.cornerSide||8)}
+  $('#ewL').textContent=eT==='corner'?'Back wall (ft)':eT==='cot'?'Bed width (ft)':['kbase','kwall'].includes(eT)?'Kitchen length (ft)':'Width (ft)';$('#ehL').textContent=eT==='cot'?'Wall panel height (ft)':eT==='panel'?'Wall height (ft)':'Height (ft)'}
 $('#ezT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;eT=b.dataset.t;store.set('eT',eT);eR1();eSize(false)};
+$('#ed').onchange=()=>{const sv=store.get('eSize',{});sv.cornerSide=+$('#ed').value||8;store.set('eSize',sv)};
 ['#ew','#eh'].forEach(id=>$(id).onchange=()=>{const sv=store.get('eSize',{});sv[eT]=[+$('#ew').value||FDEF[eT][0],+$('#eh').value||FDEF[eT][1]];store.set('eSize',sv)});
 $('#ez1n').onclick=()=>eGo(2);
 function eR2(){$('#ezCodes').hidden=em!=='codes';$('#ezLook').hidden=em==='codes';renderMyCodes();
@@ -1203,16 +1205,16 @@ $('#ezCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const 
 $('#ezL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;eL=+b.dataset.l;store.set('eL',eL);eR2()};
 $('#ez2n').onclick=()=>{if(em==='codes'&&!myCodes.map(byKey).filter(Boolean).length){$('#mc3 .mcin').focus();$('#ez2n').textContent='Add a code first';setTimeout(()=>$('#ez2n').textContent='Show my design',1500);return}eGo(3)};
 $('#ez2b').onclick=()=>eGo(1);$('#ez3s').onclick=()=>eGo(2);$('#ez3f').onclick=()=>eGo(1);
-function eApply(){eDone=true;ftype=eT;$('#ww').value=+$('#ew').value||FDEF[eT][0];$('#wh').value=+$('#eh').value||FDEF[eT][1];$('#wn').value='';shutterOpts.lastT=null;fstyle='modern';fhand='auto';fglass='auto';
+function eApply(){eDone=true;const C=eT==='corner';ftype=C?'wloft':eT;$('#ww').value=C?7:(+$('#ew').value||FDEF[eT][0]);$('#wh').value=C?10:(+$('#eh').value||FDEF[eT][1]);['#es3 [data-site]','#es3 [data-room-open]'].forEach(s=>{const el=document.querySelector(s);if(el)el.hidden=C});$('#wn').value='';shutterOpts.lastT=null;fstyle='modern';fhand='auto';fglass='auto';
   if(em==='codes'){const its=myCodes.map(byKey).filter(Boolean).slice(0,3);myBoard=its;myBoard.mine=true;myBoard.title='My codes';delete pcBoard[0];boards=[myBoard,...boards.filter(b=>!b.mine).slice(0,3)];curCombo=0;$('#ezOther').hidden=true}
   else{const L=eLines();sel.clear();L.forEach(i=>sel.add(i));applyCats();slots=EZL[eL][1].slice();store.set('slots',slots);renderSlots();renderPresets();makeAll();curCombo=Math.max(0,boards.findIndex(b=>!b.mine));$('#ezOther').hidden=false}
   renderBoards();renderComboPick();eDraw()}
-async function eDraw(){await wdraw($('#ecv'));$('#eleg').innerHTML=$('#wleg').innerHTML.replace(/<small>[^<]*<\/small>/g,'');[...$('#eleg').children].forEach(li=>{if(/only on wall panels|single tone/i.test(li.textContent))li.remove()})}
+async function eDraw(){if(eT==='corner')return cwDraw();const ec=$('#ecv');if(ec.width!==1000){ec.width=1000;ec.height=760}await wdraw(ec);$('#eleg').innerHTML=$('#wleg').innerHTML.replace(/<small>[^<]*<\/small>/g,'');[...$('#eleg').children].forEach(li=>{if(/only on wall panels|single tone/i.test(li.textContent))li.remove()})}
 $('#ezOther').onclick=()=>{const avoid=new Set(boards.flat());boards[curCombo]=makeBoard(avoid);delete pcBoard[curCombo];renderBoards();renderComboPick();eDraw()};
-$('#ecv').onclick=e=>{const c=$('#ecv'),r=c.getBoundingClientRect(),[s,ox,oy]=c._g||[1,0,0],x=((e.clientX-r.left)/r.width*c.width-ox)/s,y=((e.clientY-r.top)/r.height*c.height-oy)/s;
+$('#ecv').onclick=e=>{if(eT==='corner'){const c=$('#ecv'),r=c.getBoundingClientRect(),g=rHit((e.clientX-r.left)/r.width*RW,(e.clientY-r.top)/r.height*RH);if(g)rOpen(g);return}const c=$('#ecv'),r=c.getBoundingClientRect(),[s,ox,oy]=c._g||[1,0,0],x=((e.clientX-r.left)/r.width*c.width-ox)/s,y=((e.clientY-r.top)/r.height*c.height-oy)/s;
   const it=topAt(x,y);if(!it||it.k!=='lam')return;const ok=allowedFor(it.grp);if(!ok.length)return;const ci=ok.indexOf(fassign[it.grp]);fassign[it.grp]=ok[(ci+1)%ok.length];eDraw();wdraw()};
-$('#ezSave').onclick=()=>$('#wsave').onclick();
-$('#ezWa').onclick=()=>{const sh=comboShares(),tn=(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1];
+$('#ezSave').onclick=()=>eT==='corner'?$('#rSave').onclick():$('#wsave').onclick();
+$('#ezWa').onclick=(e)=>{if(eT==='corner')return $('#rWa').onclick();ezWa0(e)};const ezWa0=()=>{const sh=comboShares(),tn=(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1];
   const t=`${tn} ${fmt(fsize.W)} × ${fmt(fsize.H)} ft\n`+sh.map((x,k)=>`• ${x.it.code}${x.it.name?' '+x.it.name:''} – ${(window.lastAct||[])[k]??x.pc}% (${(window.lastParts||[])[k]||short(x.it.cat)})`).join('\n')+'\nAdvance laminates';
   open('https://wa.me/?text='+encodeURIComponent(t),'_blank')};
 document.addEventListener('click',e=>{const z=e.target.closest('[data-ez]');if(z)ezStart(z.dataset.ez)});
@@ -1222,9 +1224,9 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-ez]');if(z
 const RW=1400,RH=1050,CAM0={x:6,y:4.6,z:19,f:1300,cx:700,cy:520},CAM=Object.assign({},CAM0);
 const prj=(X,Y,Z)=>{const d=CAM.z-Z;return [CAM.cx+CAM.f*(X-CAM.x)/d,CAM.cy-CAM.f*(Y-CAM.y)/d]};
 const PAINTS=[['Warm white','#efe9df'],['Linen','#e6dccb'],['Greige','#cfc6b8'],['Sage','#b9c3ad'],['Dusty blue','#aebdc9'],['Blush','#e3c9bf'],['Terracotta','#c98f72'],['Charcoal','#5d5d5f']];
-const RLAB={loft:'Loft',wsh:'Wardrobe shutters',wfr:'Wardrobe frame & loft',panel:'Wall panel',back:'Bed backrest',bed:'Bed',side:'Side tables',dress:'Dressing unit',tvp:'Panel behind TV',unit:'TV unit',tall:'Crockery / tall unit',louv:'Louvers partition',shelf:'Wall shelves',ctab:'Centre table',base:'Kitchen base shutters',wall:'Kitchen wall units',ktall:'Kitchen tall unit',island:'Breakfast counter',mbase:'Mandir base',mpanel:'Mandir back panel',mframe:'Mandir frame',desk:'Study table',kshelf:'Study shelves',kbed:'Kids bed',cred:'Office storage',otab:'Office table',oshelf:'Bookshelf',cbase:'Crockery base',cframe:'Crockery glass unit',dtab:'Dining table',paint:'Wall paint',floor:'Floor'};
+const RLAB={cfr:'Side panels & frame',loft:'Loft',wsh:'Wardrobe shutters',wfr:'Wardrobe frame & loft',panel:'Wall panel',back:'Bed backrest',bed:'Bed',side:'Side tables',dress:'Dressing unit',tvp:'Panel behind TV',unit:'TV unit',tall:'Crockery / tall unit',louv:'Louvers partition',shelf:'Wall shelves',ctab:'Centre table',base:'Kitchen base shutters',wall:'Kitchen wall units',ktall:'Kitchen tall unit',island:'Breakfast counter',mbase:'Mandir base',mpanel:'Mandir back panel',mframe:'Mandir frame',desk:'Study table',kshelf:'Study shelves',kbed:'Kids bed',cred:'Office storage',otab:'Office table',oshelf:'Bookshelf',cbase:'Crockery base',cframe:'Crockery glass unit',dtab:'Dining table',paint:'Wall paint',floor:'Floor'};
 // which shade of the combination each area takes first: numbers = order in non-flute list, 'F' = flute/louver shade
-const RPREF={mykitchen:{base:[0],wall:[1,0],loft:[1,0],ktall:[0]},bedroom:{wsh:[0],wfr:[1,0],panel:['F',1,0],back:[2,0,1],bed:[1,0],side:[1,0],dress:[1,0]},
+const RPREF={mycorner:{wsh:[0],loft:[1,0],cfr:[1,0]},mykitchen:{base:[0],wall:[1,0],loft:[1,0],ktall:[0]},bedroom:{wsh:[0],wfr:[1,0],panel:['F',1,0],back:[2,0,1],bed:[1,0],side:[1,0],dress:[1,0]},
  living:{panel:['F',1,0],tvp:[0],unit:[1,0],tall:[2,0,1],louv:['F',2,1,0],shelf:[1,0],ctab:[1,0]},
  kitchen:{base:[0],wall:[1,0],ktall:[2,1,0],island:[1,0]},
  mandir:{mbase:[0],mpanel:['F',1,0],mframe:[1,0]},
@@ -1525,12 +1527,12 @@ function rClose(){const S=$('#rsheet');S.classList.remove('on');setTimeout(()=>S
 const rdE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 const RICON={bedroom:'🛏️',living:'📺',kitchen:'🍳',mandir:'🪔',kids:'🧸',office:'💼',dining:'🍽️'};
 function rNormal(){$('#kpBox').hidden=true;$('#rtabs').hidden=false;$('#rCmp').hidden=false;$('#rcv').hidden=false;$('#rhint').hidden=false}
-function rRender(){$('#rtabs').innerHTML=Object.keys(ROOMS).filter(k=>k!=='mykitchen').map(k=>`<button class="chip" data-room="${k}">${RICON[k]} ${RNAMES[k]}</button>`).join('');document.querySelectorAll('#rtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===rKind));rDraw()}
+function rRender(){$('#rtabs').innerHTML=Object.keys(ROOMS).filter(k=>!k.startsWith('my')).map(k=>`<button class="chip" data-room="${k}">${RICON[k]} ${RNAMES[k]}</button>`).join('');document.querySelectorAll('#rtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.room===rKind));rDraw()}
 function roomOpen(kind){rNormal();if(rKind==='mykitchen')rKind='kitchen';rKind=kind||rKind;rDefault();show('room');rRender()}
 $('#rtabs').onclick=e=>{const b=e.target.closest('[data-room]');if(!b)return;rNormal();rKind=b.dataset.room;rDefault();rRender()};
 $('#rcv').onclick=e=>{const c=$('#rcv'),r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*RW,y=(e.clientY-r.top)/r.height*RH,g=rHit(x,y);if(g)rOpen(g)};
-$('#rsList').onclick=e=>{const p=e.target.closest('[data-paint]');if(p){rPaint[rKind]=p.dataset.paint;rClose();rDraw();return}
-  const b=e.target.closest('[data-k]');if(!b)return;const it=ALL.find(x=>String(x.k)===b.dataset.k);if(!it)return;if(rSheetG==='floor')rFloor=it;else (rSheetGs||[rSheetG]).forEach(g=>{if(['panel','louv','mpanel'].includes(g)||!PANELONLY.includes(it.cat))rSel[g]=it});rClose();rDraw()};
+$('#rsList').onclick=e=>{const p=e.target.closest('[data-paint]');if(p){rPaint[rKind]=p.dataset.paint;if(eT==='corner'&&!$('#v-easy').hidden)cwKeep=true;rClose();rRedraw();return}
+  const b=e.target.closest('[data-k]');if(!b)return;const it=ALL.find(x=>String(x.k)===b.dataset.k);if(!it)return;if(eT==='corner'&&!$('#v-easy').hidden)cwKeep=true;if(rSheetG==='floor')rFloor=it;else (rSheetGs||[rSheetG]).forEach(g=>{if(['panel','louv','mpanel'].includes(g)||!PANELONLY.includes(it.cat))rSel[g]=it});rClose();rRedraw()};
 $('#rsQ').oninput=()=>rList($('#rsQ').value);
 $('#rsX').onclick=rClose;$('#rsheet').onclick=e=>{if(e.target.id==='rsheet')rClose()};
 let rCmpSel=[];
@@ -1551,7 +1553,7 @@ $('#rSave').onclick=async()=>{const c=document.createElement('canvas');c.width=R
   const pad=18,h=70;g.fillStyle='rgba(255,255,255,.92)';g.fillRect(0,RH-h,RW,h);g.font='600 26px system-ui,sans-serif';g.fillStyle='#222';g.fillText(its.map(x=>x.code).join('  ·  ')+'   —  Advance laminates',pad,RH-h/2+9);
   c.toBlob(b=>showImage(b,'Room view','room-'+rKind+'.png'),'image/png')};
 $('#rWa').onclick=()=>{const R=RPREF[rKind],lines=Object.keys(R).filter(k=>rSel[k]).map(k=>`• ${RLAB[k]}: ${rSel[k].code}${rSel[k].name?' '+rSel[k].name:''}`);
-  open('https://wa.me/?text='+encodeURIComponent(({bedroom:'Bedroom',living:'TV unit / living room',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining'})[rKind]+' shades\n'+lines.join('\n')+'\nAdvance laminates'),'_blank')};
+  open('https://wa.me/?text='+encodeURIComponent(({bedroom:'Bedroom',living:'TV unit / living room',kitchen:'Kitchen',mandir:'Mandir',kids:'Kids room',office:'Office',dining:'Dining',mykitchen:'My kitchen',mycorner:'Corner wardrobe'})[rKind]+' shades\n'+lines.join('\n')+'\nAdvance laminates'),'_blank')};
 $('#rBack').onclick=()=>history.length>1&&rFrom?show(rFrom):show('home');
 let rFrom=null;
 document.addEventListener('click',e=>{const z=e.target.closest('[data-room-open]');if(z){rFrom=$('#v-easy').hidden?'home':'easy';roomOpen(z.dataset.roomOpen==='auto'?({cot:'bedroom',wardrobe:'bedroom',wloft:'bedroom',sliding:'bedroom',panel:'bedroom',tv:'living',kbase:'kitchen',kwall:'kitchen'})[eT]||'bedroom':z.dataset.roomOpen)}});
@@ -1616,6 +1618,20 @@ document.addEventListener('click',e=>{const z=e.target.closest('[data-site]');if
 let siteNext=false;
 
 
+/* ---------- corner (L) wardrobe ---------- */
+function cwBuild(){const B=Math.max(3,Math.min(20,+$('#ew').value||10)),H=Math.max(7,Math.min(12,+$('#eh').value||9.5)),A=Math.max(3,Math.min(20,+$('#ed').value||8)),loft=$('#eloft').checked,Hs=loft?Math.min(7,H-1):H-0.05,dep=2;
+  const W=Math.max(B+1.5,9),D=Math.max(A+2.5,9),it=[],nb=Math.max(2,Math.round(B/1.75)),nl=Math.max(1,Math.round((A-dep)/1.75));
+  it.push({sh:[0,B,0,dep+0.1]},{b:[0,B,0,0.3,0,dep-0.05],f:'#3a3633',r:'#3a3633'},{b:[0,B,0.3,Hs,0,dep],f:'g:wsh',r:'g:cfr',doors:{n:nb,face:'f',hand:'bar'}});
+  if(loft)it.push({b:[0,B,Hs,H-0.02,0,dep],f:'g:loft',r:'g:cfr',b2:'g:loft',doors:{n:nb,face:'f',hand:'none'}});
+  if(A>dep+0.5){it.push({sh:[0,dep+0.1,dep,A]},{b:[0,dep-0.05,0,0.3,dep,A],r:'#3a3633',f:'#3a3633'},{b:[0,dep,0.3,Hs,dep,A],r:'g:wsh',f:'g:cfr',doors:{n:nl,face:'r',hand:'bar'}});
+    if(loft)it.push({b:[0,dep,Hs,H-0.02,dep,A],r:'g:loft',f:'g:cfr',b2:'g:loft',doors:{n:nl,face:'r',hand:'none'}})}
+  const zc=D+9.5,f=RW*0.52*zc/W;ROOMS.mycorner={W,D,H,floor:'wood',paint:'#e9e4dc',items:it,win:null,cam:{x:W/2+0.6,y:5.4,z:zc,f,cx:RW/2,cy:470}};return {A,B,H,loft}}
+let cwKeep=false;
+const rRedraw=()=>{if(rKind==='mycorner'&&!$('#v-easy').hidden){cwKeep=true;cwDraw()}else rDraw()};
+document.body.appendChild($('#rsheet'));
+async function cwDraw(){const z=cwBuild();rKind='mycorner';if(!cwKeep||!rSel.wsh)rSel=rSelFrom(comboShares());cwKeep=false;const c=$('#ecv');c.width=RW;c.height=RH;await rDraw(c);
+  $('#eleg').innerHTML=`<li><div style="flex:1"><b>Corner wardrobe</b><small>Back wall ${fmt(z.B)} ft + side wall ${fmt(z.A)} ft · height ${fmt(z.H)} ft${z.loft?' · with loft':''}</small></div></li>`+$('#rleg').innerHTML}
+$('#eleg').addEventListener('click',e=>{if(eT!=='corner')return;const li=e.target.closest('[data-gs]');if(!li)return;const gs=li.dataset.gs.split(',');rOpen(gs[0],gs.length>1?gs:null)});
 /* ---------- kitchen planner (my size) ---------- */
 let KP=store.get('kp',{W:10,D:10,H:9.5,lay:'U',win:'b',mat:'acrylic',ctr:'black',style:0});
 function kpBuild(){const {W,D,H,lay,win}=KP,it=[],bd=2.0,ctop=2.95,wu0=4.7,wu1=Math.min(H-1.6,7.3),lo1=H-0.05,sideEnd=Math.min(D-1.5,7.8);
