@@ -226,7 +226,7 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 </div>
 <div id="ezLook">
 <p class="step">Which catalogue?</p>
-<div class="bar" id="ezCat"></div>
+<div class="bar" id="ezCat" style="flex-wrap:wrap"></div>
 <p class="step">Which look?</p>
 <div class="ezlooks" id="ezL"></div>
 </div>
@@ -1144,7 +1144,9 @@ const EZL=[['Wooden + plain',['Wooden','Matt Plain','None']],['Wooden + glossy',
 const EZC=[['All catalogues',null],['1mm Laminate',['1mm Laminate']],['0.8mm Omega',['Omega 0.8mm']],['Acrylic / PU',['Acrylic & PU Laminate']]];
 const FLUTEL=['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X4','Flawless Flutes X5','Flawless Flutes XL1','Flawless Flutes XL2','XDPC Wall Panel'];
 let em='codes',eT=store.get('eT','wardrobe'),eL=store.get('eL',0),eC=store.get('eC',0),eStep=1;
-const eLines=()=>{const c=EZC[eC][1];return c?new Set([...c,...FLUTEL].map(l=>D.lines.indexOf(l))):new Set(D.lines.map((_,i)=>i))};
+let eCats=store.get('eCats',[]);
+const eLines=()=>{const c=eCats.filter(l=>D.lines.includes(l));return c.length?new Set([...c,...FLUTEL].map(l=>D.lines.indexOf(l)).filter(i=>i>=0)):new Set(D.lines.map((_,i)=>i))};
+const ECGRP=[['For furniture',['1mm Laminate','Omega 0.8mm','Acrylic & PU Laminate','SPC Laminate','USA Collection','Xclusive Designs','Nexa Laminate','SPF Laminate']],['Flutes & wall panels',['Flawless Flutes L1','Flawless Flutes X1-X2','Flawless Flutes X3-X4','Flawless Flutes X5','Flawless Flutes XL1','Flawless Flutes XL2','XDPC Wall Panel','Hexa Panel']],['Ceiling & exterior',['Soffit Ceiling Panel','Tetra Ceiling Panel','EWC Exterior Cladding']]];
 function ezStart(mode){em=mode;eStep=1;show('easy')}
 function eGo(n){if(n===3&&siteNext){eStep=3;['es1','es2','es3'].forEach((id,i)=>$('#'+id).hidden=i!==2);eApply();siteNext=false;siteOpen();return}
   return eGo2(n)}
@@ -1158,12 +1160,13 @@ $('#ezT').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;eT=b.dat
 $('#ez1n').onclick=()=>eGo(2);
 function eR2(){$('#ezCodes').hidden=em!=='codes';$('#ezLook').hidden=em==='codes';renderMyCodes();
   if(em==='codes'){setTimeout(()=>{if(!myCodes.length)$('#mc3 .mcin').focus()},50);return}
-  $('#ezCat').innerHTML=EZC.map(([n],i)=>`<button class="chip" data-c="${i}" aria-pressed="${i===eC}">${n}</button>`).join('');
+  const cnt=l=>ALL.filter(x=>x.li===D.lines.indexOf(l)).length;
+  $('#ezCat').innerHTML=`<button class="chip" data-c="all" aria-pressed="${!eCats.length}">All 19 catalogues</button>`+ECGRP.map(([g,ls])=>`<p class="ezl" style="width:100%;margin:8px 0 0">${g}</p>`+ls.filter(l=>D.lines.includes(l)).map(l=>`<button class="chip" data-c="${esc(l)}" aria-pressed="${eCats.includes(l)}">${esc(l)} <small style="opacity:.6">${cnt(l)}</small></button>`).join('')).join('')+`<p class="hint" style="width:100%;margin:6px 0 0">Tap one or more. Flutes are always added for wall panels.</p>`;
   const L=eLines(),pool=ALL.filter(x=>L.has(x.li));
   $('#ezL').innerHTML=EZL.map(([n,s],i)=>{const ok=s.every(c=>c==='None'||c==='Any'||pool.some(x=>x.cat===c));const ex=s.filter(c=>c!=='None').map(c=>pool.find(x=>c==='Any'||x.cat===c));
     return `<button class="ezlook" data-l="${i}" aria-pressed="${i===eL&&ok}" ${ok?'':'disabled'}><span class="sw">${ex.map(x=>x?`<i style="${tileStyle(x)}"></i>`:'').join('')}</span><span><b>${n}</b>${ok?'':'<small>Not in this catalogue</small>'}</span></button>`}).join('');
   if($('#ezL [data-l="'+eL+'"]').disabled)eL=[...document.querySelectorAll('#ezL .ezlook')].findIndex(b=>!b.disabled)}
-$('#ezCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;eC=+b.dataset.c;store.set('eC',eC);eR2()};
+$('#ezCat').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='all')eCats=[];else eCats=eCats.includes(c)?eCats.filter(x=>x!==c):[...eCats,c];store.set('eCats',eCats);eR2()};
 $('#ezL').onclick=e=>{const b=e.target.closest('[data-l]');if(!b||b.disabled)return;eL=+b.dataset.l;store.set('eL',eL);eR2()};
 $('#ez2n').onclick=()=>{if(em==='codes'&&!myCodes.map(byKey).filter(Boolean).length){$('#mc3 .mcin').focus();$('#ez2n').textContent='Add a code first';setTimeout(()=>$('#ez2n').textContent='Show my design',1500);return}eGo(3)};
 $('#ez2b').onclick=()=>eGo(1);$('#ez3s').onclick=()=>eGo(2);$('#ez3f').onclick=()=>eGo(1);
