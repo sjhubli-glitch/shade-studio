@@ -165,6 +165,7 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 <p class="ezstep" id="sInfo"></p>
 <label class="drop" for="sfile" id="sUp"><b>Upload a photo of your site</b><span class="hint">Stand straight in front of the wall and keep the full wall in the photo.</span></label>
 <input type="file" id="sfile" accept="image/*" hidden>
+<div class="warnbox" id="sMode" hidden><b>Is the furniture already made in this photo?</b> (plywood carcass, old shutters)<div class="bar"><button class="go" id="sPaint">Yes, paint the shutters</button><button class="ghost" id="sPlace">No, it is an empty wall</button></div></div>
 <p class="steptip" id="sTip"></p>
 <div id="sWrap" hidden><canvas id="scv" aria-label="Your site photo with the design"></canvas></div>
 <div id="sActs" hidden>
@@ -1528,9 +1529,11 @@ function siteOpen(){show('site');sRender()}
 function sRender(){const has=sHave();$('#sNeed').hidden=has;$('#sMain').hidden=!has;if(!has)return;
   $('#sInfo').textContent=`${(EZT.find(t=>t[0]===ftype)||[0,'Furniture'])[1]} · ${fmt(fsize.W)} × ${fmt(fsize.H)} ft`;
   $('#sUp').hidden=!!sImg;$('#sWrap').hidden=!sImg;$('#sActs').hidden=!(sImg&&sPts.length===4);
+  $('#sMode').hidden=!(sImg&&sAsk&&sPts.length===0);
   $('#sTip').textContent=!sImg?'':sPts.length<4?`Tap the 4 corners where the ${fmt(fsize.W)} × ${fmt(fsize.H)} ft furniture will go (${sPts.length}/4). Start at the bottom-left on the floor.`:'Drag a corner dot to adjust. Tap the furniture to change a shade.';
   sPaint()}
-function sLoad(f){loadImg(f,im=>{const c=document.createElement('canvas'),k=Math.min(1,SW/Math.max(im.width,im.height)*1.0);c.width=Math.round(im.width*Math.min(1,SW/im.width));c.height=Math.round(im.height*c.width/im.width);
+let sFile=null,sAsk=false;
+function sLoad(f){sFile=f;sAsk=true;loadImg(f,im=>{const c=document.createElement('canvas'),k=Math.min(1,SW/Math.max(im.width,im.height)*1.0);c.width=Math.round(im.width*Math.min(1,SW/im.width));c.height=Math.round(im.height*c.width/im.width);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);sImg=c;sPts=[];sFur=null;const cv=$('#scv');cv.width=c.width;cv.height=c.height;sRender()})}
 async function sMakeFur(){const c=document.createElement('canvas');await wdraw(c,false,{clean:true});sFur=c}
 async function sPaint(){const cv=$('#scv');if(!sImg)return;const g=cv.getContext('2d');g.drawImage(sImg,0,0);
@@ -1564,6 +1567,8 @@ $('#scv').onpointermove=e=>{if(sDrag<0)return;sPts[sDrag]=sXY(e);const cv=$('#sc
 $('#scv').onpointerup=$('#scv').onpointercancel=()=>{if(sDrag>=0){sDrag=-1;sPaint()}};
 function sLeg(){const sh=comboShares();$('#sleg').innerHTML=sh.map((x,k)=>`<li><i class="tile" style="${tileStyle(x.it)}"></i><div style="flex:1"><b>${esc(x.it.code)}</b> ${esc(x.it.name)}<small>${esc((window.lastParts||[])[k]||short(x.it.cat))}</small></div><b>${(window.lastAct||[])[k]??x.pc}%</b></li>`).join('')}
 $('#sfile').onchange=e=>{const f=e.target.files[0];if(f)sLoad(f);e.target.value=''};
+$('#sPlace').onclick=()=>{sAsk=false;sRender()};
+$('#sPaint').onclick=()=>{if(!sFile)return;sAsk=false;show('photo');try{const dt=new DataTransfer();dt.items.add(sFile);$('#pfile').files=dt.files;$('#pfile').dispatchEvent(new Event('change'))}catch(e){}};
 $('#sRedo').onclick=()=>{sPts=[];sFur=null;sRender()};
 $('#sNew').onclick=()=>{sImg=null;sPts=[];sFur=null;sRender()};
 $('#sOther').onclick=()=>{const avoid=new Set(boards.flat());if(boards[curCombo]&&boards[curCombo].mine)return;boards[curCombo]=makeBoard(avoid);delete pcBoard[curCombo];renderBoards();renderComboPick();sFur=null;setTimeout(()=>{sPaint();sLeg()},300)};
