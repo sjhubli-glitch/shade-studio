@@ -387,17 +387,18 @@ details.cats summary span{color:var(--mute);font-weight:600;font-size:14px}
 @media(max-width:800px){.findgrid{grid-template-columns:minmax(0,1fr)}}
 #pick{position:relative;border-radius:14px;overflow:hidden}
 #pick canvas{width:100%;display:block}
-#pick .box{position:absolute;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5);border-radius:6px;pointer-events:none}
+#pick{touch-action:none;cursor:crosshair}#pick .box{position:absolute;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.5),0 0 0 9999px rgba(0,0,0,.35);border-radius:6px;pointer-events:none}
+#pick .box::before,#pick .box::after{content:'';position:absolute;width:18px;height:18px;border:4px solid #fff;border-radius:3px}#pick .box::before{left:-9px;top:-9px;border-right:0;border-bottom:0}#pick .box::after{right:-9px;bottom:-9px;border-left:0;border-top:0}
 .mine{display:flex;gap:10px;align-items:center;margin-top:10px}
 .mine i{width:44px;height:44px;border-radius:8px;display:block;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
 </style>
 <section class="view" id="v-find" hidden>
-<label class="drop" for="file"><b>Upload or take a photo of a laminate</b><span class="hint">The whole photo is matched. Keep the sheet filling most of the frame.</span></label>
+<label class="drop" for="file"><b>Upload or take a photo of a laminate</b><span class="hint">The laminate is found automatically. You can drag the box to crop.</span></label>
 <input type="file" id="file" accept="image/*" hidden>
 <div class="findgrid" id="findgrid" hidden>
 <div><div id="pick"><canvas id="cv"></canvas><div class="box" id="box" hidden></div></div>
 <div class="mine"><i id="mineSw"></i><span class="hint" id="mineTxt" style="margin:0"></span></div>
-<div class="bar" style="margin-top:8px"><button class="ghost" id="whole">Match whole photo</button><button class="ghost" id="part">Match only a part</button></div></div>
+<div class="bar" style="margin-top:8px"><button class="ghost" id="part">✨ Auto crop</button><button class="ghost" id="whole">Whole photo</button></div></div>
 <div><div class="bar" id="findCats"></div><div class="grid" id="matches" style="margin-top:12px"></div></div>
 </div>
 </section>
@@ -634,22 +635,42 @@ function catChips(el,cur){el.innerHTML=['All',...D.cats].map(c=>`<button class="
 $('#findCats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;fcat=b.dataset.c;catChips($('#findCats'),fcat);renderMatches()};
 $('#matches').onclick=e=>{const c=e.target.closest('.card');if(c)openShade(ALL[c.dataset.k])};
 function loadImg(f,cb){const im=new Image();im.onload=()=>cb(im);im.src=URL.createObjectURL(f)}
-$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;loadImg(f,im=>{fimg=im;partMode=false;$('#findgrid').hidden=false;$('#pick').hidden=false;$('#whole').hidden=$('#part').hidden=false;measure(0.5,0.5)})};
-function measure(px,py){
-  const cv=$('#cv'),s=Math.min(1,900/fimg.width);cv.width=Math.round(fimg.width*s);cv.height=Math.round(fimg.height*s);
-  const g=cv.getContext('2d');g.drawImage(fimg,0,0,cv.width,cv.height);
-  let x,y,w,h;const box=$('#box');
-  if(partMode){w=h=Math.round(Math.min(cv.width,cv.height)*0.6);x=Math.max(0,Math.min(cv.width-w,Math.round(px*cv.width-w/2)));y=Math.max(0,Math.min(cv.height-h,Math.round(py*cv.height-h/2)));
-    box.hidden=false;box.style.left=x/cv.width*100+'%';box.style.top=y/cv.height*100+'%';box.style.width=w/cv.width*100+'%';box.style.height=h/cv.height*100+'%'}
-  else{box.hidden=true;x=cv.width*0.05;y=cv.height*0.05;w=cv.width*0.9;h=cv.height*0.9}
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;loadImg(f,im=>{fimg=im;$('#findgrid').hidden=false;$('#pick').hidden=false;$('#whole').hidden=$('#part').hidden=false;fDraw();crop=autoCrop();measure();$('#pick').scrollIntoView({behavior:'smooth',block:'start'})});e.target.value=''};
+let crop={x:.05,y:.05,w:.9,h:.9},fdrag=null;
+function rgb2lab(r,g,b){const lin=v=>(v/=255)>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92,fn=t=>t>0.008856?Math.cbrt(t):7.787*t+16/116;const R=lin(r),G=lin(g),B=lin(b);const X=(R*0.4124+G*0.3576+B*0.1805)/0.95047,Y=R*0.2126+G*0.7152+B*0.0722,Z=(R*0.0193+G*0.1192+B*0.9505)/1.08883;const fx=fn(X),fy=fn(Y),fz=fn(Z);return [116*fy-16,500*(fx-fy),200*(fy-fz)]}
+function fDraw(){const cv=$('#cv'),s=Math.min(1,900/fimg.width);cv.width=Math.round(fimg.width*s);cv.height=Math.round(fimg.height*s);cv.getContext('2d').drawImage(fimg,0,0,cv.width,cv.height)}
+function autoCrop(){// grow the region that looks like the laminate at the centre of the photo
+  const S=120,c=document.createElement('canvas'),ar=fimg.height/fimg.width;c.width=S;c.height=Math.max(20,Math.round(S*ar));const g=c.getContext('2d');g.filter='blur(2px)';g.drawImage(fimg,0,0,c.width,c.height);
+  const W=c.width,H=c.height,d=g.getImageData(0,0,W,H).data,lab=new Float32Array(W*H*3);
+  for(let i=0;i<W*H;i++){const q=rgb2lab(d[i*4],d[i*4+1],d[i*4+2]);lab[i*3]=q[0];lab[i*3+1]=q[1];lab[i*3+2]=q[2]}
+  const cx=W>>1,cy=H>>1,r=Math.max(3,Math.round(Math.min(W,H)*0.1));let m=[0,0,0],n=0;for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){const i=(y*W+x)*3;m[0]+=lab[i];m[1]+=lab[i+1];m[2]+=lab[i+2];n++}m=m.map(v=>v/n);
+  let sd=0;for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++){const i=(y*W+x)*3;sd+=(lab[i]-m[0])**2+(lab[i+1]-m[1])**2+(lab[i+2]-m[2])**2}sd=Math.sqrt(sd/n);
+  const thr=Math.max(11,Math.min(30,sd*2.6+6)),seen=new Uint8Array(W*H),st=[cy*W+cx];seen[cy*W+cx]=1;let x0=cx,x1=cx,y0=cy,y1=cy,cnt=0;
+  while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const j=Y*W+X;if(seen[j])continue;const i=j*3;
+      if(Math.hypot(lab[i]-m[0],lab[i+1]-m[1],lab[i+2]-m[2])<thr){seen[j]=1;st.push(j)}}}
+  const fill=cnt/((x1-x0+1)*(y1-y0+1)),area=(x1-x0+1)*(y1-y0+1)/(W*H);
+  if(area<0.06||fill<0.45)return {x:.2,y:.2,w:.6,h:.6,auto:'centre'};
+  const ix=(x1-x0+1)*0.08,iy=(y1-y0+1)*0.08;return {x:(x0+ix)/W,y:(y0+iy)/H,w:(x1-x0+1-2*ix)/W,h:(y1-y0+1-2*iy)/H,auto:area>0.9?'whole':'found'}}
+function showBox(){const b=$('#box');b.hidden=false;b.style.left=crop.x*100+'%';b.style.top=crop.y*100+'%';b.style.width=crop.w*100+'%';b.style.height=crop.h*100+'%'}
+function measure(){const cv=$('#cv');showBox();const x=crop.x*cv.width,y=crop.y*cv.height,w=Math.max(4,crop.w*cv.width),h=Math.max(4,crop.h*cv.height);
   const S=48,t=document.createElement('canvas');t.width=t.height=S;const tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(cv,x,y,w,h,0,0,S,S);
   mine=featOf(tg.getImageData(0,0,S,S).data,S,S,true);mine.self=null;
   const [L,a,b]=mine.f;$('#mineSw').className='';$('#mineSw').style.cssText='background:'+labToCss(L,a,b);
-  $('#mineTxt').textContent=partMode?'Matching the area in the box. Tap the photo to move it.':'Matching the whole photo.';renderMatches();
-}
-$('#cv').onclick=e=>{if(!partMode)return;const r=e.target.getBoundingClientRect();measure((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)};
-$('#whole').onclick=()=>{partMode=false;measure(.5,.5)};
-$('#part').onclick=()=>{partMode=true;measure(.5,.5)};
+  $('#mineTxt').textContent=(crop.auto==='found'?'Laminate found automatically. ':crop.auto==='centre'?'Could not find the edges, matching the centre. ':'')+'Drag the box or its corners to crop.';renderMatches()}
+const fxy=e=>{const r=$('#cv').getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height,r]};
+$('#pick').onpointerdown=e=>{if(!fimg||$('#pick').hidden)return;const [x,y,r]=fxy(e),tol=28/r.width,toly=28/r.height,cs=[[crop.x,crop.y],[crop.x+crop.w,crop.y],[crop.x,crop.y+crop.h],[crop.x+crop.w,crop.y+crop.h]];
+  const ci=cs.findIndex(([a,b])=>Math.abs(a-x)<tol&&Math.abs(b-y)<toly);
+  if(ci>=0)fdrag={k:'c',ci};else if(x>crop.x&&x<crop.x+crop.w&&y>crop.y&&y<crop.y+crop.h)fdrag={k:'m',dx:x-crop.x,dy:y-crop.y};
+  else{const w=crop.w,h=crop.h;crop={x:Math.max(0,Math.min(1-w,x-w/2)),y:Math.max(0,Math.min(1-h,y-h/2)),w,h};fdrag={k:'m',dx:w/2,dy:h/2}}
+  $('#pick').setPointerCapture(e.pointerId);e.preventDefault();showBox()};
+$('#pick').onpointermove=e=>{if(!fdrag)return;let [x,y]=fxy(e);x=Math.max(0,Math.min(1,x));y=Math.max(0,Math.min(1,y));
+  if(fdrag.k==='m'){crop.x=Math.max(0,Math.min(1-crop.w,x-fdrag.dx));crop.y=Math.max(0,Math.min(1-crop.h,y-fdrag.dy))}
+  else{let x0=crop.x,y0=crop.y,x1=crop.x+crop.w,y1=crop.y+crop.h;const c=fdrag.ci;if(c===0||c===2)x0=Math.min(x,x1-0.05);else x1=Math.max(x,x0+0.05);if(c<2)y0=Math.min(y,y1-0.05);else y1=Math.max(y,y0+0.05);crop={x:x0,y:y0,w:x1-x0,h:y1-y0}}
+  crop.auto=null;showBox()};
+$('#pick').onpointerup=$('#pick').onpointercancel=()=>{if(fdrag){fdrag=null;measure()}};
+$('#whole').onclick=()=>{crop={x:.03,y:.03,w:.94,h:.94};measure()};
+$('#part').onclick=()=>{crop=autoCrop();measure()};
 function labToCss(L,a,b){const fy=(L+16)/116,fx=fy+a/500,fz=fy-b/200,f=t=>t**3>0.008856?t**3:(t-16/116)/7.787;
   const X=f(fx)*0.95047,Y=f(fy),Z=f(fz)*1.08883,r=X*3.2406+Y*-1.5372+Z*-0.4986,g=X*-0.9689+Y*1.8758+Z*0.0415,bb=X*0.0557+Y*-0.204+Z*1.057;
   const gm=v=>Math.round(255*Math.min(1,Math.max(0,v>0.0031308?1.055*v**(1/2.4)-0.055:12.92*v)));return `rgb(${gm(r)},${gm(g)},${gm(bb)})`}
